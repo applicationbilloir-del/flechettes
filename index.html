@@ -5,10 +5,18 @@
 <title>Les Fléchettes Védastoises</title>
 <meta name="claude:search" content="Carnet d’entraînement de fléchettes pour téléphone. Séances par mode de jeu (501, 301, Cricket, tour de l’horloge, doubles, triple 20), moyennes, 180, finitions, victoires, matériel acier ou plastique. Profil du joueur avec niveau, objectifs hebdomadaires, badges et série de semaines. Statistiques, records, courbes de progression, export des données. Ressemble à un tracker sportif ou un carnet de club.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3b3738">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fléchettes">
 <style>
 :root{--bg:#f6f4ef;--card:#fff;--tx:#1c1b19;--mu:#6b675f;--ac:#c8102e;--ac2:#14663c;--bd:#e3dfd6;--in:#faf9f6}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--card:#1f1e1c;--tx:#f1eee7;--mu:#a29d92;--ac:#ef4a5f;--ac2:#4fc183;--bd:#35332f;--in:#171615}}
 :root[data-theme="dark"]{--bg:#141413;--card:#1f1e1c;--tx:#f1eee7;--mu:#a29d92;--ac:#ef4a5f;--ac2:#4fc183;--bd:#35332f;--in:#171615}
+[hidden]{display:none!important}
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
@@ -1079,6 +1087,7 @@ function aiInit(){
 HELP[8]=['Contre l’IA',[['Principe','Tu joues un 501 ou un 301 contre un joueur virtuel. L’IA lance ses 3 fléchettes toute seule (elles apparaissent en jaune sur la cible), puis c’est à toi.'],['Ton tour','Lance sur ta vraie cible, puis note chaque fléchette ici : touche la cible, ou choisis Simple, Double ou Triple puis le numéro. Touche Joueur suivant quand tu as fini ta volée.'],['Niveau de l’IA','Débutant, Intermédiaire, Confirmé ou Expert. Le niveau est approximatif : l’IA vise comme un joueur et peut rater.'],['Aide','La zone jaune est la zone à viser, avec la sortie conseillée quand tu peux finir.'],['Bust et sortie','Si tu dépasses zéro, tombes à 1 ou finis sans double, la volée est annulée. Comme au jeu normal.'],['Annuler','Efface ta dernière fléchette tant que tu n’as pas touché Joueur suivant.'],['Enregistrer','Ajoute la partie à ton historique avec le résultat, ta moyenne et l’adversaire IA.']]];
 
 load();loadP();brandDraw();gload();gearOpts();gearList();ginit();aiInit();
+try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
 opts($("mode"),MODES);opts($("flt"),MODES,true);
 $("date").value=today();build();cnt();
 </script>
