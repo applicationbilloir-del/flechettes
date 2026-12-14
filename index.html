@@ -544,7 +544,7 @@ function hl(k){var a=document.querySelectorAll('#bd [data-k]');for(var i=0;i<a.l
 function gopt(){
   var m=$('gm').value;
   $('gr').textContent=RU[m]||'';
-  $('go').innerHTML=x2(m)?(m==='121'?'':'<label>Joueurs</label><select id="gp"><option value="1">Solo</option><option value="2">2 joueurs</option><option value="3">3 joueurs</option><option value="4">4 joueurs</option><option value="5">5 joueurs</option><option value="6">6 joueurs</option><option value="7">7 joueurs</option><option value="8">8 joueurs</option></select><div id="gpl"></div>')+'<label>Sortie</label><select id="gdo"><option value="1">En double</option><option value="0">Libre</option></select>':m==='Doubles'?'<label>Double visé</label><select id="gdt">'+TG.slice(0,6).map(function(t){return '<option>'+t+'</option>'}).join('')+'</select>':'<div></div>';
+  $('go').innerHTML=x2(m)?(m==='121'?'':'<label>Joueurs</label><select id="gp"><option value="1">Solo</option><option value="m">Match club : je saisis mes fléchettes, les autres juste leur score</option><option value="2">2 joueurs</option><option value="3">3 joueurs</option><option value="4">4 joueurs</option><option value="5">5 joueurs</option><option value="6">6 joueurs</option><option value="7">7 joueurs</option><option value="8">8 joueurs</option></select><div id="gpl"></div>')+'<label>Sortie</label><select id="gdo"><option value="1">En double</option><option value="0">Libre</option></select>':m==='Doubles'?'<label>Double visé</label><select id="gdt">'+TG.slice(0,6).map(function(t){return '<option>'+t+'</option>'}).join('')+'</select>':'<div></div>';
   gslots();
 }
 function newG(){
@@ -594,7 +594,7 @@ function hit(n,m){
   }
   draw();
 }
-var PF=['rem','r0','tot','dn','best','c100','c140','c180','out','tn','log','f9'],RU={'501':'Pars de 501 et descends à zéro. Il faut finir par un double. Dépasser 0, tomber à 1 ou finir sans double = bust. Option jusqu’à 8 joueurs : choisis chaque joueur dans la liste, ou saisis son nom s’il n’y est pas.','301':'Comme le 501, en plus court.','121':'10 tentatives. Sors la cible (121 au départ) en 9 fléchettes. Réussi : cible +1. Raté : même cible.','Cricket':'Ferme 20, 19, 18, 17, 16, 15 et Bull avec 3 marques chacun (simple 1, double 2, triple 3).','Tour de l’horloge':'Touche 1, 2, 3… jusqu’à 20, puis Bull, dans l’ordre.','Doubles':'10 volées de 3 fléchettes sur le double choisi. Un touché = volée réussie.','Triple 20':'10 volées libres. Vise le triple 20 et note tes points.','Count-up':'8 volées. Totalise un maximum de points.','Shanghai':'7 manches : vise le 1, puis le 2… jusqu’au 7. Seul le numéro de la manche rapporte (simple, double ou triple). Simple + double + triple dans la même volée = Shanghai, victoire immédiate.','Bob’s 27':'Pars de 27 points. Doubles 1 à 20 puis Bull : chaque touché ajoute la valeur du double, une volée ratée la retire. Fin si tu passes sous 0.'};
+var PF=['rem','r0','tot','dn','best','c100','c140','c180','out','tn','log','f9'],RU={'501':'Pars de 501 et descends à zéro. Il faut finir par un double. Dépasser 0, tomber à 1 ou finir sans double = bust. Option « Match club » : tu saisis seulement tes fléchettes, et pour chaque adversaire son nom et ce qu’il lui reste à la fin (0 s’il a gagné). Option 2 à 8 joueurs : tout le monde lance sur la cible, tour par tour.','301':'Comme le 501, en plus court.','121':'10 tentatives. Sors la cible (121 au départ) en 9 fléchettes. Réussi : cible +1. Raté : même cible.','Cricket':'Ferme 20, 19, 18, 17, 16, 15 et Bull avec 3 marques chacun (simple 1, double 2, triple 3).','Tour de l’horloge':'Touche 1, 2, 3… jusqu’à 20, puis Bull, dans l’ordre.','Doubles':'10 volées de 3 fléchettes sur le double choisi. Un touché = volée réussie.','Triple 20':'10 volées libres. Vise le triple 20 et note tes points.','Count-up':'8 volées. Totalise un maximum de points.','Shanghai':'7 manches : vise le 1, puis le 2… jusqu’au 7. Seul le numéro de la manche rapporte (simple, double ou triple). Simple + double + triple dans la même volée = Shanghai, victoire immédiate.','Bob’s 27':'Pars de 27 points. Doubles 1 à 20 puis Bull : chaque touché ajoute la valeur du double, une volée ratée la retire. Fin si tu passes sous 0.'};
 function swap(g){var c=g.cur,nx=(c+1)%g.pl.length,o={};PF.forEach(function(f){o[f]=g[f]});g.pl[c]=o;PF.forEach(function(f){g[f]=g.pl[nx][f]});g.cur=nx;g.msg=(g.msg?g.msg+' ':'')+'→ '+(nx===0?'À toi':esc(g.names[nx]))}
 function escA(s){return esc(s).replace(/"/g,'&quot;')}
 function knownNames(){
@@ -607,8 +607,21 @@ function knownNames(){
 function slotVal(el){var sl=el.querySelector('.gps'),ip=el.querySelector('.gpi');if(sl&&sl.value&&sl.value!=='__new')return sl.value;return ip.value.replace(/,/g,' ').trim()}
 function slotNames(n){var ex=document.querySelectorAll('#gpl .gslot'),r=[];for(var i=0;i<n;i++){r.push((ex[i]&&slotVal(ex[i]))||'Joueur '+(i+2))}return r}
 var GK='';
+function mrows(){var ex=document.querySelectorAll('#gpl .gslot'),r=[];for(var i=0;i<ex.length;i++){var pr=ex[i].querySelector('.gpr'),iv=pr?pr.value.trim():'';r.push({n:slotVal(ex[i]),r:iv===''?null:Math.max(0,parseInt(iv,10)||0)})}return r}
+function mslots(pre){
+  var box=$('gpl');if(!box)return;
+  pre=pre||mrows();if(!pre.length)pre=[{n:'',r:null}];
+  var names=knownNames(),h='';
+  pre.forEach(function(x,i){
+    var v=x.n||'',known=names.indexOf(v)>=0,manual=!!v&&!known,showIn=!names.length||manual;
+    h+='<div class="gslot" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--bd)"><b class="sm">Adversaire '+(i+1)+'</b>'+(names.length?'<select class="gps"><option value="">Choisir un joueur…</option>'+names.map(function(nm){return '<option value="'+escA(nm)+'"'+(nm===v?' selected':'')+'>'+esc(nm)+'</option>'}).join('')+'<option value="__new"'+(manual?' selected':'')+'>Autre : saisir un nom</option></select>':'')+'<input class="gpi" type="text" maxlength="30" placeholder="Nom de l’adversaire" value="'+escA(manual||!names.length?v:'')+'"'+(showIn?'':' hidden')+' style="margin-top:4px"><label class="sm">Points qu’il lui reste à la fin (0 = il a gagné)</label><input class="gpr" type="number" inputmode="numeric" min="0" placeholder="ex. 24" value="'+(x.r==null?'':x.r)+'">'+(pre.length>1?'<button type="button" class="grm" data-i="'+i+'" style="margin-top:6px">Retirer</button>':'')+'</div>';
+  });
+  h+='<button type="button" id="gadd" style="margin-top:8px">+ Ajouter un adversaire</button>';
+  box.innerHTML=h;GK=names.join('|');
+}
 function gslots(pre){
   var box=$('gpl'),gp=$('gp');if(!box||!gp)return;
+  if(gp.value==='m'){mslots(Array.isArray(pre)?pre:undefined);return}
   var n=(parseInt(gp.value,10)||1)-1,ex=box.querySelectorAll('.gslot'),old=[],i;
   for(i=0;i<ex.length;i++)old.push(slotVal(ex[i]));
   pre=pre||old;
@@ -624,6 +637,11 @@ function fillNames(){
   if(dl)dl.innerHTML=nm.map(function(x){return '<option value="'+escA(x)+'">'}).join('');
   if(nm.join('|')!==GK)gslots();
 }
+$('go').addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('button');if(!b)return;
+  if(b.id==='gadd'){var r=mrows();r.push({n:'',r:null});mslots(r)}
+  else if(b.classList.contains('grm')){var q=mrows();q.splice(+b.dataset.i,1);mslots(q)}
+});
 $('go').addEventListener('change',function(e){
   var el=e.target;
   if(el.id==='gp')gslots();
@@ -684,9 +702,17 @@ $('gsv').onclick=function(){
   var me=g.pl&&g.cur!==0?g.pl[0]:g;
   if(!me.dn){$('gmsg').textContent='Rien à enregistrer pour l’instant.';return}
   if(g.pl){s.opp=g.names.slice(1).join(', ');s.res=g.done?(g.cur===0?'Victoire':'Défaite'):'—'}
+  var mr=x2(m)&&m!=='121'&&$('gp')&&$('gp').value==='m'?mrows().filter(function(r,i){return r.n||r.r!=null}).map(function(r,i){return {n:r.n||'Adversaire '+(i+1),r:r.r}}):null;
+  if(mr&&mr.length){
+    var w0=mr.some(function(r){return r.r===0});
+    if(w0&&g.done){$('gmsg').textContent='Un seul joueur peut finir à 0 : corrige les scores.';return}
+    s.opp=mr.map(function(r){return r.n}).join(', ');
+    s.res=w0?'Défaite':g.done?'Victoire':'—';
+    s.nt='Match au club · restes : '+mr.map(function(r){return r.n+' '+(r.r==null?'?':r.r)}).join(', ')+(g.done?'':' · mon reste '+g.rem);
+  }
   s.dl=g.dl||[];
   if(m==='121'){s.lvl=g.lvl;s.fe=g.att;s.fr=g.ok}
-  else if(x2(m)){s.avg=Math.round((me.tot+(me===g?g.tp:0))*30/me.dn)/10;s.best=me.best;s.out=me.out;s.c100=me.c100;s.c140=me.c140;s.c180=me.c180;s.lw=g.done&&(!g.pl||g.cur===0)?1:0;s.ll=g.pl&&g.done&&g.cur!==0?1:0}
+  else if(x2(m)){s.avg=Math.round((me.tot+(me===g?g.tp:0))*30/me.dn)/10;s.best=me.best;s.out=me.out;s.c100=me.c100;s.c140=me.c140;s.c180=me.c180;s.lw=g.done&&(!g.pl||g.cur===0)?1:0;s.ll=g.pl&&g.done&&g.cur!==0?1:0;if(mr&&mr.length){s.lw=s.res==='Victoire'?1:0;s.ll=s.res==='Défaite'?1:0}}
   else if(m==='Cricket'){var mk=0;for(var k in g.mk)mk+=g.mk[k];s.mpr=Math.round(mk*300/g.dn)/100;s.lw=g.done?1:0;s.ll=0}
   else if(m==='Tour de l’horloge'){s.darts=g.dn;s.ct=g.ct||[]}
   else if(m==='Triple 20'){s.tv=g.tn+(g.t.length?1:0);s.tp=g.tot+g.tp}
