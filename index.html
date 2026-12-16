@@ -51,6 +51,25 @@ input,select,textarea{width:100%;padding:11px;border:1px solid var(--bd);border-
 .x{background:none;border:0;color:var(--mu);font-size:13px;padding:4px 0}
 .row{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--bd);font-size:15px}
 .row:first-of-type{border-top:0}
+.lt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.lt th,.lt td{padding:7px 4px;text-align:center;border-top:1px solid var(--bd)}.lt th{border-top:0;color:var(--mu);font-weight:600;font-size:12px}.lt td:first-child,.lt th:first-child{text-align:left}.lt td.pt{font-weight:700;font-size:16px}.lt tr.me td{background:var(--in)}
+.pn1{--pbg:#101a2e;--pcd:#15213a;--pln:#2a3856;--pt:#eaf0fb;--pm:#93a1bd;--pg:#22c55e;--pr:#ef4444;--py:#facc15}
+.pp{background:var(--pbg);color:var(--pt);border-radius:18px;padding:12px;display:grid;gap:10px;margin-top:10px}
+.pc{background:var(--pcd);border:1px solid var(--pln);border-radius:14px;padding:14px}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}
+.rk{font-size:13px;padding:4px 12px;border-radius:99px;border:1.5px solid var(--pt);white-space:nowrap}.rk.r1{background:var(--py);border-color:var(--py);color:#1b1b1b}
+.pv{font-size:34px;font-weight:800;color:var(--pg);margin-top:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-variant-numeric:tabular-nums}.pv.na{color:var(--pm)}
+.dl{font-size:14px;font-weight:600;font-style:normal;padding:4px 10px;border-radius:99px}.dl.g{background:#0f3a26;color:var(--pg)}.dl.r{background:#3d1a1d;color:#ff7b7b}
+.pa{font-size:13px;color:var(--pt);text-align:center;margin-top:10px;font-weight:600}.pn{font-size:13px;color:var(--pm);margin-top:6px}
+.pb{position:relative;display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:6px}.pb i{height:12px;border-radius:4px;background:#222d45;display:block}.pb i.on{background:var(--pg)}.pb u{position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:2px;background:#fff;text-decoration:none;transform:translateX(-50%)}
+.pr2{display:flex;justify-content:space-between;font-size:12px;color:var(--pm);margin-top:6px;font-variant-numeric:tabular-nums}
+.pq{font-size:20px;font-weight:800;margin:18px 2px 0;line-height:1.2;text-wrap:balance}
+.ps{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;font-size:15px;line-height:1.6;margin-top:10px}
+.phd{background:var(--pbg);color:var(--pt);border-radius:18px;padding:16px;margin-top:10px}.phd h3{margin:0;font-size:24px}.phd .sub{color:var(--pm);font-size:13px;margin-top:2px}
+.phd .k3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--pln)}.phd .k3 span{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--pm)}.phd .k3 b{font-size:17px}
+.vs{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-top:10px}
+.vh{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;font-weight:700}.vh span:last-child{text-align:right}.vh em{font-style:normal;color:var(--mu)}
+.vr{padding:10px 0;border-top:1px solid var(--bd)}.vl{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:baseline;font-variant-numeric:tabular-nums}.vl b{font-size:18px}.vl b:last-child{text-align:right}.vl span{color:var(--mu);font-size:13px;text-align:center}
+.vbar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.vbar div{height:8px;background:var(--in);border-radius:4px;overflow:hidden}.vbar div:first-child i{float:left;background:var(--ac2)}.vbar div:last-child i{float:left;background:var(--ac)}.vbar i{display:block;height:100%}
 .fm{display:inline-flex;gap:3px;vertical-align:middle}.fm i{font-style:normal;font-weight:700;font-size:11px;width:18px;height:18px;line-height:18px;text-align:center;border-radius:4px;color:#fff}.fm .V{background:var(--ac2)}.fm .D{background:var(--ac)}.fm .N{background:var(--mu)}
 ul{padding-left:20px;margin:6px 0}
 .hide{display:none}
@@ -107,6 +126,7 @@ td:last-child{text-align:right;color:var(--mu)}
 <button id="t3">Outils</button>
 <button id="t4">Profil</button>
 <button id="t6">👥 Club</button>
+<button id="t9">🧑 Joueurs</button>
 <button id="t7">📋 Plan</button>
 <button id="t8">🤖 IA</button>
 </div>
@@ -215,6 +235,15 @@ td:last-child{text-align:right;color:var(--mu)}
 <div class="msg" id="amsg"></div>
 </section>
 
+<section id="p9" class="hide">
+<div class="card"><h2>Fiche joueur</h2>
+<div class="g"><div><label style="margin-top:0">Joueur</label><select id="pj"></select></div><div><label style="margin-top:0">Catégorie</label><select id="pcat"><option value="club">🏆 Club</option><option value="loisir">🏠 Loisir</option></select></div></div>
+<label>Comparer avec</label><select id="pj2"></select>
+<label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="pcmp" checked style="width:auto"> Comparer à la moyenne du club</label>
+<div class="sm" id="pst" style="margin-top:6px">Chargement…</div></div>
+<div id="pbody"></div>
+</section>
+
 <section id="p7" class="hide">
 <div class="card"><h2>Programme de la semaine</h2>
 <div class="sm" id="pg"></div><div class="bar" style="margin-top:8px"><i id="pgb" style="width:0"></i></div>
@@ -233,6 +262,10 @@ td:last-child{text-align:right;color:var(--mu)}
 <button class="btn" id="cokb">Valider le code</button>
 <button class="btn s" id="cooff">Oublier le code</button>
 <div class="msg" id="cstat"></div></div>
+<div class="card"><h2>Classement des matchs · 501 et 301</h2>
+<div class="sm">Tableau de ligue comme chez les pros : 2 points par victoire, 1 par match nul, 0 par défaite. Seuls les matchs en 501 et 301 avec un résultat comptent. Il suit la catégorie choisie dans le classement du club ci-dessous.</div>
+<div id="lg2" style="margin-top:8px;overflow-x:auto"></div>
+<div class="sm" style="margin-top:6px">J joués · G gagnés · N nuls · P perdus · Pts points. À égalité de points : plus de victoires, puis moins de matchs joués.</div></div>
 <div class="card"><h2>Classement du club</h2>
 <label style="margin-top:0">Catégorie</label>
 <select id="ccat"><option value="club">🏆 Club</option><option value="loisir">🏠 Loisir (maison, autre)</option></select>
@@ -473,10 +506,10 @@ $("im").onclick=function(){
 };
 
 function tab(k){
-  for(var i=0;i<9;i++){$("p"+i).classList.toggle("hide",i!==k);$("t"+i).classList.toggle("on",i===k)}
-  if(k===1)hist();if(k===2)stats();if(k===4)prof();if(k===5){draw();clubOpen();fillNames();ogUI()}if(k===0)fillNames();HK=k;hclose();if(k===6)clubOpen();if(k===7)planDraw();if(k===8)adraw();
+  for(var i=0;i<10;i++){$("p"+i).classList.toggle("hide",i!==k);$("t"+i).classList.toggle("on",i===k)}
+  if(k===1)hist();if(k===2)stats();if(k===4)prof();if(k===5){draw();clubOpen();fillNames();ogUI()}if(k===9){clubOpen();playersDraw()}if(k===0)fillNames();HK=k;hclose();if(k===6)clubOpen();if(k===7)planDraw();if(k===8)adraw();
 }
-for(var i=0;i<9;i++)(function(k){$("t"+k).onclick=function(){tab(k)}})(i);
+for(var i=0;i<10;i++)(function(k){$("t"+k).onclick=function(){tab(k)}})(i);
 
 var PK="darts-profile-v1",P={},PI=["name","club","hand","start","tavg","tweek","tfin"];
 var LV=[[0,"Novice"],[20,"Débutant"],[30,"Régulier"],[40,"Confirmé"],[50,"Joueur de club"],[60,"Expert"]];
@@ -827,7 +860,7 @@ $('gsv').onclick=function(){
   if(od){s.opp=od.order.filter(function(u){return u!==CL.uid}).map(function(u){return (od.players[u]||{}).name||'?'}).join(', ');s.res=od.winner?(od.winner===CL.uid?'Victoire':'Défaite'):'—';s.nt='Partie en ligne '+OG.code}
   s.dl=g.dl||[];
   if(m==='121'){s.lvl=g.lvl;s.fe=g.att;s.fr=g.ok}
-  else if(x2(m)){s.avg=Math.round((me.tot+(me===g?g.tp:0))*30/me.dn)/10;s.best=me.best;s.out=me.out;s.c100=me.c100;s.c140=me.c140;s.c180=me.c180;s.lw=g.done&&(!g.pl||g.cur===0)?1:0;s.ll=g.pl&&g.done&&g.cur!==0?1:0;if((mr&&mr.length)||od){s.lw=s.res==='Victoire'?1:0;s.ll=s.res==='Défaite'?1:0}}
+  else if(x2(m)){s.avg=Math.round((me.tot+(me===g?g.tp:0))*30/me.dn)/10;s.best=me.best;s.out=me.out;s.f9=me.tn>=3?Math.round(me.f9/3*10)/10:0;s.c100=me.c100;s.c140=me.c140;s.c180=me.c180;s.lw=g.done&&(!g.pl||g.cur===0)?1:0;s.ll=g.pl&&g.done&&g.cur!==0?1:0;if((mr&&mr.length)||od){s.lw=s.res==='Victoire'?1:0;s.ll=s.res==='Défaite'?1:0}}
   else if(m==='Cricket'){var mk=0;for(var k in g.mk)mk+=g.mk[k];s.mpr=Math.round(mk*300/g.dn)/100;s.lw=g.done?1:0;s.ll=0}
   else if(m==='Tour de l’horloge'){s.darts=g.dn;s.ct=g.ct||[]}
   else if(m==='Triple 20'){s.tv=g.tn+(g.t.length?1:0);s.tp=g.tot+g.tp}
@@ -855,7 +888,7 @@ var CL={db:null,uid:null,ready:false,docs:[],guests:[]};
 function myst(L){
   var S=L,x=S.filter(function(s){return isX(s)&&s.avg>0}),fe=sum(S.map(function(s){return s.fe||0})),fr=sum(S.map(function(s){return s.fr||0})),a5=mean(x.slice(0,5).map(function(s){return s.avg})),li=0,lim=Date.now()-30*864e5;
   LV.forEach(function(l,i){if(a5>=l[0])li=i});
-  return {name:(P.name||'').trim(),n:S.length,avg:x.length?Math.round(mean(x.map(function(s){return s.avg}))*10)/10:0,a5:Math.round(a5*10)/10,best:x.length?Math.max.apply(null,x.map(function(s){return s.avg})):0,c180:sum(S.map(function(s){return s.c180||0})),fin:fe?Math.round(100*fr/fe):0,lvl:x.length?LV[li][1]:'–',m30:S.filter(function(s){return new Date(s.d+'T12:00:00')>=lim}).length,v:S.filter(function(s){return s.res==='Victoire'}).length,d:S.filter(function(s){return s.res==='Défaite'}).length,form:S.filter(function(s){return /^(Victoire|Défaite|Égalité)$/.test(s.res)}).slice(0,5).map(function(s){return s.res==='Victoire'?'V':s.res==='Défaite'?'D':'N'}).reverse().join(''),upd:today()};
+  return {name:(P.name||'').trim(),n:S.length,avg:x.length?Math.round(mean(x.map(function(s){return s.avg}))*10)/10:0,a5:Math.round(a5*10)/10,best:x.length?Math.max.apply(null,x.map(function(s){return s.avg})):0,c180:sum(S.map(function(s){return s.c180||0})),fin:fe?Math.round(100*fr/fe):0,lvl:x.length?LV[li][1]:'–',m30:S.filter(function(s){return new Date(s.d+'T12:00:00')>=lim}).length,c140:sum(S.map(function(s){return s.c140||0})),c100:sum(S.map(function(s){return s.c100||0})),f9:(function(){var a=S.filter(function(s){return isX(s)&&s.f9>0}).map(function(s){return s.f9});return a.length?Math.round(mean(a)*10)/10:0})(),hco:Math.max.apply(null,[0].concat(S.filter(function(s){return isX(s)&&s.out>0}).map(function(s){return s.out}))),lg:(function(){var X=S.filter(function(s){return (s.mode==='501'||s.mode==='301')&&/^(Victoire|Défaite|Égalité)$/.test(s.res)}),g=X.filter(function(s){return s.res==='Victoire'}).length,n=X.filter(function(s){return s.res==='Égalité'}).length;return {j:X.length,g:g,n:n,p:X.length-g-n,pts:2*g+n,form:X.slice(0,5).map(function(s){return s.res==='Victoire'?'V':s.res==='Défaite'?'D':'N'}).reverse().join('')}})(),v:S.filter(function(s){return s.res==='Victoire'}).length,d:S.filter(function(s){return s.res==='Défaite'}).length,form:S.filter(function(s){return /^(Victoire|Défaite|Égalité)$/.test(s.res)}).slice(0,5).map(function(s){return s.res==='Victoire'?'V':s.res==='Défaite'?'D':'N'}).reverse().join(''),upd:today()};
 }
 function snap(){var a=myst(S.filter(function(s){return s.lieu==='Club'})),b=myst(S.filter(function(s){return s.lieu!=='Club'}));return {name:a.name,upd:a.upd,club:a,loisir:b}}
 var CLUBMAIL='club@flechettes-vedastoises.fr';
@@ -897,6 +930,7 @@ async function pubGuests(mr,res,lieu){
       var o=d.exists?d.data():{},c=o[cat]||{n:0,v:0,d:0,form:''};
       c.n=(c.n||0)+1;if(ch==='V')c.v=(c.v||0)+1;else c.d=(c.d||0)+1;
       c.form=((c.form||'')+ch).slice(-5);c.lvl='Invité';c.upd=today();
+      var L=c.lg||{j:0,g:0,n:0,p:0,pts:0,form:''};L.j++;if(ch==='V'){L.g++;L.pts+=2}else L.p++;L.form=((L.form||'')+ch).slice(-5);c.lg=L;
       ['a5','avg','best','c180','fin','m30'].forEach(function(f){if(c[f]==null)c[f]=0});
       o[cat]=c;o.name=r.n;o.upd=today();tx.set(ref,o);
     })});
@@ -913,8 +947,71 @@ $('cokb').onclick=async function(){
 };
 $('cooff').onclick=async function(){var a=clubApp();if(a)try{await a.auth().signOut()}catch(e){}$('cstat').textContent='Code oublié sur ce téléphone.'};
 function fmH(f){f=String(f||'').replace(/[^VDN]/g,'').slice(-5);return f?'<span class="fm">'+f.split('').map(function(c){return '<i class="'+c+'">'+c+'</i>'}).join('')+'</span>':''}
+
+var PS={a5:{t:'Moyenne (5 dernières séances)',d:1},avg:{t:'Moyenne globale',d:1},f9:{t:'Moyenne des 9 premières fléchettes',d:1},best:{t:'Meilleure moyenne',d:1},c180:{t:'Volées à 180',d:0,z:1},c140:{t:'Volées à 140 et plus',d:0,z:1},c100:{t:'Volées à 100 et plus',d:0,z:1},wr:{t:'Matchs gagnés',d:1,u:' %'},hco:{t:'Plus haute sortie',d:0},fin:{t:'Réussite aux doubles',d:0,u:' %'},m30:{t:'Séances sur 30 jours',d:0,z:1}};
+function pv(r,ct,k){
+  var c=r&&r[ct];if(!c)return null;
+  if(k==='wr'){var l=c.lg;return l&&l.j>0?Math.round(1000*l.g/l.j)/10:null}
+  if(k==='lj')return c.lg&&c.lg.j>0?c.lg.j:null;
+  if(k==='lgg')return c.lg&&c.lg.j>0?+c.lg.g||0:null;
+  if(c[k]==null)return null;
+  var v=Number(c[k]);if(!isFinite(v))return null;
+  return PS[k]&&PS[k].z?(v>=0?v:null):(v>0?v:null);
+}
+function pfmt(k,x){var s=PS[k]||{d:0};return (+x).toFixed(s.d).replace('.',',')+(s.u||'')}
+function pcard(k,doc,docs,ct,cmp){
+  var s=PS[k],v=pv(doc,ct,k);
+  if(v==null)return '<div class="pc"><div class="ph"><span>'+esc(s.t)+'</span></div><div class="pv na">–</div><div class="pn">Pas encore de données</div></div>';
+  var vals=docs.map(function(d){return pv(d,ct,k)}).filter(function(x){return x!=null}),n=vals.length,rank=1+vals.filter(function(x){return x>v}).length,avg=mean(vals),mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals),sp=mx-mn,fill=sp?Math.max(1,Math.round(12*(v-mn)/sp)):12,mk=sp?Math.min(1,Math.max(0,(avg-mn)/sp)):0.5,dl=v-avg,bar='';
+  for(var i=0;i<12;i++)bar+='<i'+(i<fill?' class="on"':'')+'></i>';
+  var rk=n>1?'<b class="rk'+(rank===1?' r1':'')+'">'+(rank===1?'1er':rank+'e')+' / '+n+'</b>':'';
+  var dtxt=Math.abs(dl)<Math.pow(10,-s.d)/2?'= club':(dl>0?'▲ +':'▼ −')+pfmt(k,Math.abs(dl)).replace(s.u||'§','');
+  return '<div class="pc"><div class="ph"><span>'+esc(s.t)+'</span>'+rk+'</div><div class="pv">'+pfmt(k,v)+(cmp&&n>1?'<em class="dl '+(dl>=0?'g':'r')+'">'+dtxt+'</em>':'')+'</div>'+(cmp&&n>1?'<div class="pa">Moyenne du club : '+pfmt(k,avg)+'</div>':'')+'<div class="pb">'+(cmp&&n>1?'<u style="left:'+(mk*100).toFixed(1)+'%"></u>':'')+bar+'</div><div class="pr2"><span>'+pfmt(k,mn)+'</span><span>'+pfmt(k,mx)+'</span></div></div>';
+}
+function prank(k,doc,docs,ct){var v=pv(doc,ct,k);if(v==null)return 0;return 1+docs.filter(function(d){var x=pv(d,ct,k);return x!=null&&x>v}).length}
+function pord(r){return r==='1'||r===1?'1er':r+'e'}
+function playersDraw(){
+  var sel=$('pj');if(!sel)return;
+  if(!CL.db){$('pst').textContent='Chargement du classement… vérifie ta connexion.';return}
+  var ct=$('pcat').value,docs=allDocs().filter(function(r){return r[ct]&&r[ct].n>0}).map(function(r){return Object.assign({},r,{key:(r.guest?'g:':'p:')+r.id})});
+  docs.sort(function(a,b){return String(a.name||'').localeCompare(String(b.name||''),'fr')});
+  var prev=sel.value,prev2=$('pj2').value;
+  function optl(first){return (first?'<option value="">'+first+'</option>':'')+docs.map(function(d){return '<option value="'+escA(d.key)+'">'+esc(String(d.name||'Joueur'))+(d.id===CL.uid?' (toi)':'')+(d.guest?' (invité)':'')+'</option>'}).join('')}
+  sel.innerHTML=optl('');$('pj2').innerHTML=optl('— Choisir un joueur —');
+  var mine=docs.filter(function(d){return d.id===CL.uid})[0];
+  if(prev&&docs.some(function(d){return d.key===prev}))sel.value=prev;else if(mine)sel.value=mine.key;
+  if(prev2&&docs.some(function(d){return d.key===prev2}))$('pj2').value=prev2;
+  $('pst').textContent=docs.length?docs.length+' joueur(s) dans cette catégorie':'Personne n’a encore publié ses stats dans cette catégorie.';
+  var box=$('pbody');
+  if(!docs.length){box.innerHTML='';return}
+  var d=docs.filter(function(x){return x.key===sel.value})[0]||docs[0],c=d[ct],nm=esc(String(d.name||'Joueur')),cmp=$('pcmp').checked,lg=c.lg||null;
+  var lrows=docs.filter(function(r){return r[ct].lg&&r[ct].lg.j>0}).sort(function(a,b){return b[ct].lg.pts-a[ct].lg.pts||b[ct].lg.g-a[ct].lg.g||a[ct].lg.j-b[ct].lg.j}),lr=lrows.indexOf(d)+1;
+  var h='<div class="phd pn1"><h3>'+nm+(d.guest?' <span style="font-size:14px;color:var(--pm)">(invité)</span>':'')+'</h3><div class="sub">'+esc(String(c.lvl||''))+(c.upd?' · mis à jour le '+esc(String(c.upd)):'')+'</div>'+(fmH(lg&&lg.form)?'<div style="margin-top:8px">'+fmH(lg.form)+'</div>':'')+'<div class="k3"><div><span>Séances</span><b>'+(+c.n||0)+'</b></div><div><span>Matchs</span><b>'+(lg?lg.j:'–')+'</b></div><div><span>Ligue</span><b>'+(lr?pord(lr)+' · '+lg.pts+' pts':'–')+'</b></div></div></div>';
+  function grp(q,keys,txt){return '<div class="pq">'+q+'</div><div class="pp pn1">'+keys.map(function(k){return pcard(k,d,docs,ct,cmp)}).join('')+'</div>'+(txt?'<div class="ps">'+txt+'</div>':'')}
+  var a5=pv(d,ct,'a5'),f9=pv(d,ct,'f9'),avgC=mean(docs.map(function(x){return pv(x,ct,'a5')}).filter(function(x){return x!=null}));
+  var t1=[];if(a5!=null)t1.push('<b>'+nm+'</b> affiche <b>'+pfmt('a5',a5)+'</b> de moyenne sur ses 5 dernières séances'+(avgC?' (club : '+pfmt('a5',avgC)+')':''));if(f9!=null)t1.push((a5!=null?'et ':'<b>'+nm+'</b> affiche ')+'<b>'+pfmt('f9',f9)+'</b> sur ses 9 premières fléchettes');
+  var t2=[];['c180','c140','c100'].forEach(function(k){var v=pv(d,ct,k);if(v!=null)t2.push('<b>'+v+'</b> '+(k==='c180'?'à 180':k==='c140'?'à 140 et plus':'à 100 et plus'))});
+  var t3='';if(lg&&lg.j>0){var wr=prank('wr',d,docs,ct);t3='<b>'+nm+'</b> a gagné <b>'+lg.g+'</b> de ses <b>'+lg.j+'</b> match'+(lg.j>1?'s':'')+' en 501 et 301, soit <b>'+pfmt('wr',pv(d,ct,'wr'))+'</b>'+(wr===1&&docs.length>1?', le meilleur taux du club.':wr?', au '+pord(wr)+' rang du club.':'.')}
+  h+=grp('Quelle est la moyenne de '+nm+' ?',['a5','avg','f9','best'],t1.length?t1.join(' ')+'.':'')+grp('Combien de gros scores ?',['c180','c140','c100'],t2.length?'<b>'+nm+'</b> a lancé '+t2.join(', ')+' volées.':'')+grp('Statistiques de '+nm,['wr','hco','fin','m30'],t3);
+  var oth=docs.filter(function(x){return x.key===$('pj2').value})[0];
+  if(oth&&oth!==d){
+    var rows=[['Matchs joués','lj'],['Matchs gagnés','lgg'],['% de victoires','wr'],['Moyenne (5 dernières)','a5'],['Moyenne globale','avg'],['Moyenne 9 premières','f9'],['Meilleure moyenne','best'],['Volées à 180','c180'],['Plus haute sortie','hco']];
+    h+='<div class="pq">Face à face</div><div class="vs"><div class="vh"><span>'+nm+'</span><em>VS</em><span>'+esc(String(oth.name||'Joueur'))+'</span></div>'+rows.map(function(r){
+      var a=pv(d,ct,r[1]),b=pv(oth,ct,r[1]),m=Math.max(a||0,b||0)||1,f=function(x){return x==null?'–':(r[1]==='wr'?pfmt('wr',x):Number.isInteger(x)?x:pfmt('a5',x))};
+      return '<div class="vr"><div class="vl"><b>'+f(a)+'</b><span>'+r[0]+'</span><b>'+f(b)+'</b></div><div class="vbar"><div><i style="width:'+(100*(a||0)/m).toFixed(0)+'%;float:right"></i></div><div><i style="width:'+(100*(b||0)/m).toFixed(0)+'%"></i></div></div></div>'}).join('')+'</div>';
+  }
+  box.innerHTML=h;
+}
+$('pj').onchange=playersDraw;$('pj2').onchange=playersDraw;$('pcat').onchange=playersDraw;$('pcmp').onchange=playersDraw;
+function leagueDraw(ct){
+  var el=$('lg2');if(!el)return;
+  var rows=allDocs().filter(function(r){return r[ct]&&r[ct].lg&&r[ct].lg.j>0}).map(function(r){var l=r[ct].lg;return {id:r.id,name:r.name,guest:r.guest,j:+l.j||0,g:+l.g||0,n:+l.n||0,p:+l.p||0,pts:+l.pts||0,form:l.form}});
+  rows.sort(function(a,b){return b.pts-a.pts||b.g-a.g||a.j-b.j||String(a.name||'').localeCompare(String(b.name||''),'fr')});
+  el.innerHTML=rows.length?'<table class="lt"><tr><th>Joueur</th><th>J</th><th>G</th><th>N</th><th>P</th><th>Pts</th></tr>'+rows.map(function(r,i){return '<tr'+(r.id===CL.uid?' class="me"':'')+'><td>'+(i+1)+'. '+esc(String(r.name||'Joueur'))+(r.id===CL.uid?' <b>(toi)</b>':'')+(r.guest?' <span class="sm">(invité)</span>':'')+(fmH(r.form)?'<br>'+fmH(r.form):'')+'</td><td>'+r.j+'</td><td>'+r.g+'</td><td>'+r.n+'</td><td>'+r.p+'</td><td class="pt">'+r.pts+'</td></tr>'}).join('')+'</table>':'<div class="sm">Aucun match en 501 ou 301 avec un résultat pour le moment. Joue un match, renseigne le résultat, puis publie tes stats.</div>';
+}
 function clubDraw(){
   if(!CL.db)return;
+  leagueDraw($('ccat').value);if(!$('p9').classList.contains('hide'))playersDraw();
   var k=$('csort').value,ct=$('ccat').value,rows=allDocs().filter(function(r){return r[ct]&&r[ct].n>0}).map(function(r){return Object.assign({},r[ct],{id:r.id,name:r.name,upd:r.upd,guest:r.guest})});
   rows.sort(function(a,b){return (Number(b[k])||0)-(Number(a[k])||0)});
   $('cs').textContent=rows.length?rows.length+' joueur(s)':'';
@@ -941,7 +1038,7 @@ var HK=0,HELP={
 3:['Outils',[['Compteur de finitions','Appuie Réussi ou Raté après chaque volée. Ex. : 10 volées, 4 réussies. Puis « Envoyer vers la saisie » pour l’enregistrer.'],['Sorties à connaître','Les finitions classiques. Ex. : 40 = D20.'],['Calculateur de sortie','Tape le score restant. Ex. : 100 donne T20 · D20.'],['Routine','Un plan d’entraînement de 20 minutes.'],['Sauvegarde','Exporter affiche tes données : copie le texte et garde-le. Importer recolle une sauvegarde, par exemple sur un autre téléphone.']]],
 4:['Profil',[['Niveau','Calculé sur la moyenne de tes 5 dernières séances 501 ou 301. Paliers : 20 Débutant, 30 Régulier, 40 Confirmé, 50 Joueur de club, 60 Expert.'],['Objectifs','Définis dans « Mon profil ». Ex. : moyenne 35, 2 séances par semaine, doubles 30 %.'],['Carrière','Depuis quand tu joues, séances, heures, 180, série de semaines et matériel.'],['Badges','Ils se débloquent tout seuls. Ex. : premier 180, 4 semaines d’affilée.'],['Mon profil','Pseudo (utilisé dans le classement), club, main de lancer, date de début, poids acier et plastique, fléchettes, tiges, ailettes. Pense à enregistrer.']]],
 5:['Cible interactive',[['Partie en ligne','Pour jouer à plusieurs, chacun sur son téléphone : un joueur crée la partie et donne le code de 4 lettres, les autres le saisissent pour rejoindre. Chacun saisit ses propres fléchettes à son tour, les scores se mettent à jour en direct, puis chacun enregistre sa séance (carte de chaleur et moyenne comprises). Internet est nécessaire. Sans connexion, utilise le mode Match club ou le mode 2 à 8 joueurs.'],['Mode et lieu','Choisis le jeu et le lieu (Club ou Maison) avant de commencer. Le lieu décide du classement.'],['Zone jaune','C’est la zone à viser. En 501 ou 301, tu vois la sortie conseillée, ou le plan optimal volée par volée quand il te reste trop de points. Ex. : 371 restants = 7 fléchettes, avec ce qui reste après chaque volée.'],['Saisir une fléchette','Touche la cible, ou choisis Simple, Double ou Triple puis le numéro. Ex. : Triple puis 20 = 60 points.'],['Bull, 25 et Raté','Bull = 50, 25 = anneau vert, Raté = hors cible ou hors zone.'],['Annuler','Efface la dernière fléchette saisie.'],['Sortie et 2 joueurs','En 501 ou 301 : sortie en double ou libre, et option 2 joueurs avec le nom de ton adversaire.'],['Bust','Si tu dépasses zéro, tombes à 1 ou finis sans double, la volée est annulée.'],['Enregistrer','Ajoute la partie à ton historique, avec ses stats et sa durée.']]],
-6:['Club',[['Adversaires invités','Si tu saisis un adversaire qui n’a pas l’application, il apparaît dans le classement avec ses victoires, défaites et sa forme, marqué « invité ». Il faut avoir saisi le code du club (carte « Code du club »). Dès qu’il publie lui-même ses stats, sa ligne invité disparaît.'],['Forme du moment','Les 5 derniers matchs avec un résultat, du plus ancien au plus récent : V victoire, D défaite, N égalité. Renseigne le résultat de tes séances, puis republie tes stats pour mettre ta forme à jour.'],['Partager mes stats','Publie ton pseudo (onglet Profil) et un résumé de tes stats. Rien n’est publié sans ton action.'],['Club et Loisir','Les séances au Club comptent dans Club, celles à la maison ou ailleurs dans Loisir. Ex. : tes parties du jeudi vont dans Club.'],['Classement','Choisis la catégorie et le critère de tri. Ex. : Club, moyenne des 5 dernières séances.'],['Toi face aux autres','Ta moyenne et ta meilleure moyenne comparées à celles de la catégorie choisie.'],['Retirer mes stats','Supprime ton résumé du classement.'],['Si rien ne s’affiche','Vérifie ta connexion internet, et republie tes stats après chaque séance. Ton identifiant est lié à ce navigateur : si tu changes d’appareil ou effaces les données du navigateur, tu apparaîtras en double.']]]};
+6:['Club',[['Classement des matchs','Tableau de ligue pour les matchs en 501 et 301 : 2 points par victoire, 1 par nul, 0 par défaite. Seules les séances avec un résultat comptent. Republie tes stats pour mettre ta ligne à jour.'],['Adversaires invités','Si tu saisis un adversaire qui n’a pas l’application, il apparaît dans le classement avec ses victoires, défaites et sa forme, marqué « invité ». Il faut avoir saisi le code du club (carte « Code du club »). Dès qu’il publie lui-même ses stats, sa ligne invité disparaît.'],['Forme du moment','Les 5 derniers matchs avec un résultat, du plus ancien au plus récent : V victoire, D défaite, N égalité. Renseigne le résultat de tes séances, puis republie tes stats pour mettre ta forme à jour.'],['Partager mes stats','Publie ton pseudo (onglet Profil) et un résumé de tes stats. Rien n’est publié sans ton action.'],['Club et Loisir','Les séances au Club comptent dans Club, celles à la maison ou ailleurs dans Loisir. Ex. : tes parties du jeudi vont dans Club.'],['Classement','Choisis la catégorie et le critère de tri. Ex. : Club, moyenne des 5 dernières séances.'],['Toi face aux autres','Ta moyenne et ta meilleure moyenne comparées à celles de la catégorie choisie.'],['Retirer mes stats','Supprime ton résumé du classement.'],['Si rien ne s’affiche','Vérifie ta connexion internet, et republie tes stats après chaque séance. Ton identifiant est lié à ce navigateur : si tu changes d’appareil ou effaces les données du navigateur, tu apparaîtras en double.']]]};
 function hclose(){$('hov').classList.add('hide')}
 function hshow(){var h=HELP[HK],s='<h2>❓ '+h[0]+'</h2><dl>';h[1].forEach(function(p){s+='<dt>'+p[0]+'</dt><dd>'+p[1]+'</dd>'});s+='</dl><button class="btn s" id="hx">Fermer</button>';$('hc').innerHTML=s;$('hov').classList.remove('hide');$('hx').onclick=hclose}
 $('hb').onclick=hshow;
@@ -1267,6 +1364,7 @@ function aiInit(){
   };
   adraw();
 }
+HELP[9]=['Joueurs',[['Fiche joueur','Choisis un joueur du classement pour voir ses statistiques : moyennes, gros scores, victoires, plus haute sortie. Chaque carte montre son rang dans le club et l’écart avec la moyenne du club.'],['Comparer','Choisis un deuxième joueur pour un face à face. Les barres sont proportionnelles aux valeurs.'],['Données','Ce sont les stats que chaque joueur a publiées. Un joueur doit republier ses stats pour afficher les nouvelles cartes. Les invités n’ont que leurs matchs.']]];
 HELP[8]=['Contre l’IA',[['Principe','Tu joues un 501 ou un 301 contre un joueur virtuel. L’IA lance ses 3 fléchettes toute seule (elles apparaissent en jaune sur la cible), puis c’est à toi.'],['Ton tour','Lance sur ta vraie cible, puis note chaque fléchette ici : touche la cible, ou choisis Simple, Double ou Triple puis le numéro. Touche Joueur suivant quand tu as fini ta volée.'],['Niveau de l’IA','Débutant, Intermédiaire, Confirmé ou Expert. Le niveau est approximatif : l’IA vise comme un joueur et peut rater.'],['Aide','La zone jaune est la zone à viser, avec la sortie conseillée quand tu peux finir.'],['Bust et sortie','Si tu dépasses zéro, tombes à 1 ou finis sans double, la volée est annulée. Comme au jeu normal.'],['Annuler','Efface ta dernière fléchette tant que tu n’as pas touché Joueur suivant.'],['Enregistrer','Ajoute la partie à ton historique avec le résultat, ta moyenne et l’adversaire IA.']]];
 
 load();loadP();brandDraw();gload();gearOpts();gearList();ginit();aiInit();
