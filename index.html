@@ -90,6 +90,7 @@ body.dopen .drw{transform:none;visibility:visible;transition:transform .22s ease
 .hlg{width:min(88%,320px);height:auto;border-radius:18px;display:block}
 .hh{margin:0;text-align:center;color:var(--mu);font-size:15px}.hh b{color:var(--tx)}
 body.home .brand{display:none}
+.mus{display:block;margin:10px auto 0;padding:10px 18px;border-radius:999px;border:1.5px solid var(--ac);background:transparent;color:var(--ac);font:inherit;font-weight:700;cursor:pointer}.mus.on{background:var(--ac);color:#fff}
 .xm{width:100%;max-width:520px}.xw{position:relative;border-radius:18px;overflow:hidden;line-height:0;box-shadow:0 8px 28px rgba(8,16,40,.28)}
 .xs{width:100%;height:auto;display:block}
 .xt{text-align:center;font-size:24px;font-weight:800;margin-top:12px;color:var(--ac)}
@@ -218,7 +219,7 @@ td:last-child{text-align:right;color:var(--mu)}
 <g class="xhd" transform="translate(76 0)"><g class="xdh"><polygon points="0,0 -12,-1.8 -12,1.8" fill="#cfd5dd"/><rect x="-31" y="-2.8" width="19" height="5.6" rx="1.5" fill="#3a3f48"/><rect x="-24" y="-2.8" width="2.4" height="5.6" fill="#e0b13a"/><rect x="-40" y="-1" width="9" height="2" fill="#15171c"/><polygon points="-35,0 -49,-8.5 -44,-0.9" fill="#c8102e"/><polygon points="-35,0 -49,8.5 -44,0.9" fill="#f4f0e6"/></g></g><circle cx="42" cy="0" r="8" fill="#fff"/></g></g>
 <g class="xbb"><rect x="40" y="14" width="108" height="34" rx="14" fill="#fff"/><polygon points="96,47 112,47 108,64" fill="#fff"/><text x="94" y="37" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="16" fill="#c8102e">Ho ho ho !</text></g>
 </g>
-</svg><div class="xsn" id="xsn"></div></div><div class="xt">Joyeux Noël !</div></div>
+</svg><div class="xsn" id="xsn"></div></div><div class="xt">Joyeux Noël !</div><button id="mus" class="mus" type="button" aria-pressed="false">🎵 Musique de Noël</button></div>
 <p class="hh">Touche <b>☰</b> en haut à gauche pour choisir ta page.</p>
 </div>
 </section>
@@ -599,7 +600,7 @@ $("im").onclick=function(){
 
 function tab(k){
   for(var i=0;i<11;i++){$("p"+i).classList.toggle("hide",i!==k);$("t"+i).classList.toggle("on",i===k)}
-  if(k===1)hist();if(k===2)stats();if(k===4)prof();if(k===5){draw();clubOpen();fillNames();ogUI()}if(k===9){clubOpen();playersDraw()}$('nbt').textContent=$('t'+k).textContent.replace(/^\S+\s/,'');document.body.classList.toggle('home',k===10);dclose();if(k===0)fillNames();HK=k;hclose();if(k===6)clubOpen();if(k===7)planDraw();if(k===8)adraw();
+  if(k===1)hist();if(k===2)stats();if(k===4)prof();if(k===5){draw();clubOpen();fillNames();ogUI()}if(k===9){clubOpen();playersDraw()}$('nbt').textContent=$('t'+k).textContent.replace(/^\S+\s/,'');document.body.classList.toggle('home',k===10);if(k!==10)musStop();else musAuto();dclose();if(k===0)fillNames();HK=k;hclose();if(k===6)clubOpen();if(k===7)planDraw();if(k===8)adraw();
 }
 for(var i=0;i<11;i++)(function(k){$("t"+k).onclick=function(){tab(k)}})(i);
 function dopen(){document.body.classList.add('dopen');$('nbm').setAttribute('aria-expanded','true');var a=$('dr').querySelector('button.on');if(a)setTimeout(function(){a.focus()},60)}
@@ -1469,6 +1470,28 @@ load();loadP();brandDraw();gload();gearOpts();gearList();ginit();aiInit();
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
 opts($("mode"),MODES);opts($("flt"),MODES,true);
 
+
+var MU={c:null,iv:null,off:false,g:0};
+function musStop(){if(MU.iv){clearInterval(MU.iv);MU.iv=null}if(MU.c){MU.c.onstatechange=null;try{MU.c.close()}catch(e){}MU.c=null}var b=$('mus');if(b){b.classList.remove('on');b.setAttribute('aria-pressed','false');b.textContent='🎵 Musique de Noël'}}
+function musStart(){
+  var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  var c=MU.c=new AC(),q=.32,F={C:261.63,D:293.66,E:329.63,F:349.23,G:392};
+  var S=[['E',1],['E',1],['E',2],['E',1],['E',1],['E',2],['E',1],['G',1],['C',1.5],['D',.5],['E',4],['F',1],['F',1],['F',1.5],['F',.5],['F',1],['E',1],['E',1],['E',.5],['E',.5],['E',1],['D',1],['D',1],['E',1],['D',2],['G',2]];
+  var tot=0;S.forEach(function(s){tot+=s[1]});var len=(tot+3)*q;
+  var mg=c.createGain();mg.gain.value=.16;mg.connect(c.destination);
+  function bell(f,t0,d){[[1,1],[2,.35],[3,.12]].forEach(function(h){var o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f*h[0];g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(h[1],t0+.01);g.gain.exponentialRampToValueAtTime(.001,t0+d+.5);o.connect(g);g.connect(mg);o.start(t0);o.stop(t0+d+.6)})}
+  function loop(){var t0=c.currentTime+.1;S.forEach(function(s){bell(F[s[0]],t0,s[1]*q);t0+=s[1]*q})}
+  function go(){if(MU.c!==c||MU.iv)return;loop();MU.iv=setInterval(loop,len*1000)}
+  if(c.state==='running')go();
+  else{c.onstatechange=function(){if(c.state==='running')go()};
+    var res=function(){MU.g=Date.now();if(MU.c===c)c.resume()};
+    ['pointerdown','touchstart','keydown'].forEach(function(ev){document.addEventListener(ev,res,{once:true,passive:true})});
+    try{c.resume()}catch(e){}}
+  var b=$('mus');b.classList.add('on');b.setAttribute('aria-pressed','true');b.textContent='🔇 Couper la musique';
+}
+$('mus').onclick=function(){if(Date.now()-MU.g<500)return;if(MU.c){MU.off=true;musStop()}else{MU.off=false;musStart()}};
+function musAuto(){if($('xm').hidden||MU.off||MU.c||!document.body.classList.contains('home'))return;musStart()}
+document.addEventListener('visibilitychange',function(){if(document.hidden)musStop();else musAuto()});
 function homeInit(){
   $('hlg').src=$('lg').src;
   var d=new Date(),mo=d.getMonth()+1,xm=mo===12||(mo===1&&d.getDate()<=6);
