@@ -148,6 +148,8 @@ body.bigb .kp button{padding:19px 0;font-size:19px}body.bigb .btn{padding:17px;f
 .cr .cl b{font-size:24px;min-width:26px;text-align:right}
 .cr .csc{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#131515;border:1.5px solid #2a2c2c;border-radius:14px;padding:10px 14px;font-size:20px;text-transform:uppercase;margin:6px 0}.cr .csc b{font-size:26px;white-space:nowrap}
 .cr .champ{background:#ff0000}
+.vw{position:relative;margin-top:10px}.vw video{width:100%;height:auto;border-radius:12px;background:#000;display:block}.vw canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#anv:not([hidden])+#anov{height:calc(100% - 0px)}
 h1{padding-right:44px}
 .brand{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 0 12px}
 .brand h1{margin:0;padding:0;font-size:18px}
@@ -204,6 +206,7 @@ td:last-child{text-align:right;color:var(--mu)}
 <button id="t6">👥 Club</button>
 <button id="t9">🧑 Joueurs</button>
 <button id="t11">🏆 Tournoi</button>
+<button id="t12">🎥 Analyse de lancer</button>
 <div class="dg">Mon suivi</div>
 <button id="t1">📜 Historique</button>
 <button id="t2">📊 Stats</button>
@@ -213,6 +216,20 @@ td:last-child{text-align:right;color:var(--mu)}
 <button id="t8">🤖 IA</button>
 <button id="t3">🛠️ Outils</button>
 </nav>
+
+<section id="p12" class="hide">
+<div class="card"><h2>Analyse de lancer</h2>
+<div class="sm">Filme-toi de profil pendant 3 à 6 lancers. L’appli suit ton bras et mesure l’angle du coude, la stabilité et la régularité. La vidéo reste sur ton téléphone.</div>
+<label class="btn" style="display:block;text-align:center;margin-top:10px">🎥 Filmer maintenant<input type="file" id="anf" accept="video/*" capture="environment" hidden></label>
+<label class="btn s" style="display:block;text-align:center">📁 Choisir une vidéo existante<input type="file" id="anf2" accept="video/*" hidden></label>
+<div class="vw"><video id="anv" playsinline muted controls preload="auto" hidden></video><canvas id="anov" hidden></canvas></div>
+<input type="range" id="ansl" hidden style="width:100%">
+<div class="g"><div><label>Début de l’analyse (s)</label><input id="anstart" type="number" min="0" step="0.5" value="0" inputmode="decimal"></div><div><label>Précision</label><select id="anfps"><option value="10">Rapide</option><option value="15" selected>Normale</option><option value="25">Fine (plus long)</option></select></div></div>
+<button class="btn" id="ango" disabled>Analyser</button><button class="btn s" id="anst" hidden>Arrêter</button>
+<div class="sm" id="anpg" style="margin-top:6px"></div></div>
+<div class="card"><h2>Angle du coude</h2><canvas id="anch" width="360" height="170" style="width:100%;height:auto"></canvas><div class="sm">Chaque creux (point bleu) est l’armé, chaque sommet (point rouge) est le lâcher.</div></div>
+<div id="anres"></div><div id="anhist"></div>
+</section>
 
 <section id="p11" class="hide">
 <div id="tbody"></div><datalist id="tdl"></datalist><div class="msg" id="tmsg2" style="text-align:center"></div>
@@ -664,10 +681,10 @@ $("im").onclick=function(){
 };
 
 function tab(k){
-  for(var i=0;i<12;i++){$("p"+i).classList.toggle("hide",i!==k);$("t"+i).classList.toggle("on",i===k)}
-  if(k===1)hist();if(k===2)stats();if(k===4)prof();if(k===5){draw();clubOpen();fillNames();ogUI()}if(k===9){clubOpen();playersDraw()}if(k===11)tDraw();if(k===3)outilsInit();$('nbt').textContent=$('t'+k).textContent.replace(/^\S+\s/,'');document.body.classList.toggle('home',k===10);if(k!==10)musStop();else musAuto();dclose();if(k===0)fillNames();HK=k;hclose();if(k===6)clubOpen();if(k===7)planDraw();if(k===8)adraw();
+  for(var i=0;i<13;i++){$("p"+i).classList.toggle("hide",i!==k);$("t"+i).classList.toggle("on",i===k)}
+  if(k===1)hist();if(k===2)stats();if(k===4)prof();if(k===5){draw();clubOpen();fillNames();ogUI()}if(k===9){clubOpen();playersDraw()}if(k===11)tDraw();if(k!==12){try{$('anv').pause()}catch(e){}}if(k===3)outilsInit();$('nbt').textContent=$('t'+k).textContent.replace(/^\S+\s/,'');document.body.classList.toggle('home',k===10);if(k!==10)musStop();else musAuto();dclose();if(k===0)fillNames();HK=k;hclose();if(k===6)clubOpen();if(k===7)planDraw();if(k===8)adraw();
 }
-for(var i=0;i<12;i++)(function(k){$("t"+k).onclick=function(){tab(k)}})(i);
+for(var i=0;i<13;i++)(function(k){$("t"+k).onclick=function(){tab(k)}})(i);
 function dopen(){document.body.classList.add('dopen');$('nbm').setAttribute('aria-expanded','true');var a=$('dr').querySelector('button.on');if(a)setTimeout(function(){a.focus()},60)}
 function dclose(){document.body.classList.remove('dopen');$('nbm').setAttribute('aria-expanded','false')}
 $('nbm').onclick=dopen;$('dx').onclick=function(){dclose();$('nbm').focus()};$('dov').onclick=dclose;
@@ -2100,6 +2117,187 @@ $('asg').onclick=function(e){
   if(v==='c')crDraw();
 };
 HELP[8][1].push(['Carrière','Dans « Carrière », choisis un circuit et joue tes tournois contre des joueurs virtuels : tu joues chaque match sur ta vraie cible en saisissant tes fléchettes, ou tu le simules. Les autres matchs sont joués automatiquement. Les gains s’additionnent saison après saison.']);
+
+/* ===== Analyse de lancer (vidéo) ===== */
+var AN={F:[],res:null,pose:null,busy:false,stop:false,W:0,H:0,url:null};
+var ANLIB='https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/';
+var ANK='darts-analyses-v1',ANH=[];
+try{ANH=JSON.parse(localStorage.getItem(ANK)||'[]')||[]}catch(e){ANH=[]}
+function anMed(a){a=a.slice().sort(function(x,y){return x-y});return a.length?a[Math.floor(a.length/2)]:0}
+function anAvg(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:0}
+function anStd(a){if(a.length<2)return 0;var m=anAvg(a);return Math.sqrt(anAvg(a.map(function(x){return (x-m)*(x-m)})))}
+function anDeg(r){return r*180/Math.PI}
+function anLoad(cb,err){
+  if(window.Pose)return cb();
+  var s=document.createElement('script');s.src=ANLIB+'pose.js';s.crossOrigin='anonymous';
+  s.onload=function(){cb()};s.onerror=function(){err('Impossible de charger le module d’analyse. Vérifie ta connexion internet.')};
+  document.head.appendChild(s);
+}
+function anVal(p){return p&&(p.visibility==null||p.visibility>=.4)}
+/* F: [{t,lm}|null] ; lm = 33 points {x,y,visibility} normalisés */
+function anCompute(F,W,H){
+  var ids={L:[11,13,15,23],R:[12,14,16,24]},path={L:0,R:0},prev={L:null,R:null};
+  F.forEach(function(f){if(!f)return;['L','R'].forEach(function(s){var w=f.lm[ids[s][2]];if(!anVal(w))return;var q=[w.x*W,w.y*H];if(prev[s])path[s]+=Math.hypot(q[0]-prev[s][0],q[1]-prev[s][1]);prev[s]=q})});
+  var side=path.L>path.R?'L':'R',I=ids[side],N=[];
+  var torsoA=[],uaA=[];
+  F.forEach(function(f){
+    if(!f)return;var s=f.lm[I[0]],e=f.lm[I[1]],w=f.lm[I[2]],h=f.lm[I[3]],s2=f.lm[side==='L'?12:11],h2=f.lm[side==='L'?24:23];
+    if(!(anVal(s)&&anVal(e)&&anVal(w)))return;
+    var P=function(p){return [p.x*W,p.y*H]},S=P(s),E=P(e),Wr=P(w);
+    var tor=(anVal(h)&&anVal(s2)&&anVal(h2))?Math.hypot((S[0]+P(s2)[0])/2-(P(h)[0]+P(h2)[0])/2,(S[1]+P(s2)[1])/2-(P(h)[1]+P(h2)[1])/2):0;
+    var ua=Math.hypot(E[0]-S[0],E[1]-S[1]),fa=Math.hypot(Wr[0]-E[0],Wr[1]-E[1]);
+    if(ua<5||fa<5)return;
+    var v1=[S[0]-E[0],S[1]-E[1]],v2=[Wr[0]-E[0],Wr[1]-E[1]];
+    var ang=anDeg(Math.acos(Math.max(-1,Math.min(1,(v1[0]*v2[0]+v1[1]*v2[1])/(ua*fa)))));
+    N.push({t:f.t,ang:ang,S:S,E:E,W:Wr,tor:tor,ua:ua,bx:(tor?(S[0]+P(s2)[0])/2:S[0])});
+    if(tor)torsoA.push(tor);uaA.push(ua);
+  });
+  if(N.length<8)return null;
+  var tor=anMed(torsoA)||anMed(uaA)*1.6,ua=anMed(uaA);
+  // lissage + interpolation simple
+  var a=N.map(function(n,i){var w=[];for(var k=-1;k<=1;k++)if(N[i+k])w.push(N[i+k].ang);return anAvg(w)});
+  // sens du lancer
+  var top=a.map(function(v,i){return [v,i]}).sort(function(x,y){return y[0]-x[0]}).slice(0,Math.max(3,Math.round(N.length*.2)));
+  var dir=Math.sign(anAvg(top.map(function(x){var n=N[x[1]];return n.W[0]-n.S[0]})))||1;
+  N.forEach(function(n,i){
+    n.a=a[i];
+    n.fore=anDeg(Math.atan2(dir*(n.W[0]-n.E[0]),-(n.W[1]-n.E[1])));
+    n.eh=(n.S[1]-n.E[1])/tor;
+    n.ex=dir*(n.E[0]-n.S[0])/ua;n.ey=(n.E[1]-n.S[1])/ua;
+  });
+  // détection des lancers : minimum (bras armé) puis maximum (lâcher)
+  var T=[],i=2;
+  while(i<N.length-2){
+    var isMin=a[i]<=a[i-1]&&a[i]<=a[i-2]&&a[i]<=a[i+1]&&a[i]<=a[i+2];
+    if(isMin){
+      var m=i,M=-1,mx=a[i],j=i+1;
+      while(j<N.length&&N[j].t-N[m].t<=1.0){if(a[j]>mx){mx=a[j];M=j}else if(mx-a[j]>12&&M>0)break;j++}
+      if(M>0&&mx-a[m]>=28){
+        var seg=N.slice(m,M+1),sp=0;
+        for(var q=m;q<M;q++){var dt=N[q+1].t-N[q].t;if(dt>0)sp=Math.max(sp,(a[q+1]-a[q])/dt)}
+        T.push({i0:m,i1:M,t0:N[m].t,t1:N[M].t,a0:a[m],a1:a[M],f0:N[m].fore,f1:N[M].fore,eh0:N[m].eh,dur:N[M].t-N[m].t,sp:sp,
+          drift:Math.sqrt(Math.pow(anStd(seg.map(function(n){return n.ex})),2)+Math.pow(anStd(seg.map(function(n){return n.ey})),2))});
+        i=M+1;continue;
+      }
+    }
+    i++;
+  }
+  var sway=anStd(N.map(function(n){return n.bx/tor}));
+  var R={side:side,dir:dir,N:N,T:T,sway:sway,tor:tor,ua:ua};
+  R.s={n:T.length,a0:anAvg(T.map(function(x){return x.a0})),a1:anAvg(T.map(function(x){return x.a1})),f0:anAvg(T.map(function(x){return x.f0})),f1:anAvg(T.map(function(x){return x.f1})),
+       eh:anAvg(T.map(function(x){return x.eh0})),drift:anAvg(T.map(function(x){return x.drift})),dur:anAvg(T.map(function(x){return x.dur})),sp:anAvg(T.map(function(x){return x.sp})),
+       sd0:anStd(T.map(function(x){return x.a0})),sd1:anStd(T.map(function(x){return x.a1})),sdf:anStd(T.map(function(x){return x.f1}))};
+  return R;
+}
+function anTips(R){
+  var s=R.s,t=[];
+  if(!s.n){return ['Aucun lancer complet repéré. Filme de profil, du début du geste jusqu’à la fin, avec le bras bien visible.']}
+  if(s.drift>.22)t.push(['Coude instable','Ton coude bouge pendant le geste ('+(s.drift*100).toFixed(0)+' % de la longueur du bras). En général, on cherche un coude qui reste fixe pendant que seul l’avant-bras pivote.']);
+  else t.push(['Coude stable','Ton coude reste bien en place pendant le lancer. C’est un bon point.']);
+  if(s.eh<-.22)t.push(['Coude plutôt bas','Au moment d’armer, ton coude est nettement sous l’épaule. Essaie de le remonter un peu pour que l’avant-bras parte plus verticalement.']);
+  else if(s.eh>.25)t.push(['Coude très haut','Ton coude est bien au-dessus de l’épaule à l’armé. Vérifie que ça reste confortable et que tu peux le répéter.']);
+  else t.push(['Hauteur du coude','Ton coude est à peu près au niveau de l’épaule à l’armé, une position souvent recommandée.']);
+  if(s.a1<150)t.push(['Bras peu tendu au lâcher','Ton coude ne s’ouvre qu’à '+s.a1.toFixed(0)+'° environ. Termine le geste en tendant le bras vers la cible (accompagnement).']);
+  else t.push(['Bon accompagnement','Ton bras s’ouvre bien vers la cible ('+s.a1.toFixed(0)+'° environ au lâcher).']);
+  if(s.n>=3){
+    if(s.sd0>8||s.sdf>9)t.push(['Régularité à travailler','Tes lancers varient d’un à l’autre (écart de '+Math.max(s.sd0,s.sdf).toFixed(0)+'°). Chercher toujours le même point d’armé et de lâcher aide à regrouper les fléchettes.']);
+    else t.push(['Geste régulier','Tes lancers se ressemblent bien : le point d’armé et de lâcher varient peu.']);
+  }
+  if(R.sway>.07)t.push(['Corps qui bouge','Le haut de ton corps se déplace pendant les lancers. Un buste stable rend le geste plus constant.']);
+  return t;
+}
+function anChart(R,cur){
+  var cv=$('anch'),g=cv.getContext('2d'),w=cv.width,h=cv.height;
+  var cs=getComputedStyle(document.documentElement),tx=cs.getPropertyValue('--tx').trim()||'#222',mu=cs.getPropertyValue('--mu').trim()||'#777',ac=cs.getPropertyValue('--ac').trim()||'#c00';
+  g.clearRect(0,0,w,h);if(!R)return;
+  var N=R.N,t0=N[0].t,t1=N[N.length-1].t,X=function(t){return 34+(t-t0)/(t1-t0||1)*(w-44)},Y=function(a){return h-22-(a/180)*(h-34)};
+  g.strokeStyle=mu;g.fillStyle=mu;g.font='11px system-ui';g.lineWidth=.5;g.textAlign='right';
+  [0,45,90,135,180].forEach(function(a){g.beginPath();g.moveTo(34,Y(a));g.lineTo(w-8,Y(a));g.globalAlpha=.3;g.stroke();g.globalAlpha=1;g.fillText(a+'°',30,Y(a)+4)});
+  g.textAlign='center';for(var s=Math.ceil(t0);s<=t1;s++)g.fillText(s+' s',X(s),h-6);
+  R.T.forEach(function(x){g.fillStyle='rgba(47,125,225,.14)';g.fillRect(X(x.t0),8,X(x.t1)-X(x.t0),h-30)});
+  g.strokeStyle=tx;g.lineWidth=2;g.beginPath();N.forEach(function(n,i){var x=X(n.t),y=Y(n.a);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
+  R.T.forEach(function(x){g.fillStyle='#2f7de1';g.beginPath();g.arc(X(x.t0),Y(x.a0),4,0,7);g.fill();g.fillStyle=ac;g.beginPath();g.arc(X(x.t1),Y(x.a1),4,0,7);g.fill()});
+  if(cur!=null){g.strokeStyle=ac;g.lineWidth=1.5;g.beginPath();g.moveTo(X(cur),6);g.lineTo(X(cur),h-20);g.stroke()}
+}
+function anOverlay(t){
+  var cv=$('anov'),g=cv.getContext('2d'),R=AN.res;g.clearRect(0,0,cv.width,cv.height);if(!R)return;
+  var best=null,bd=1e9;R.N.forEach(function(n){var d=Math.abs(n.t-t);if(d<bd){bd=d;best=n}});if(!best||bd>.4)return;
+  var u=cv.width/400;g.lineCap='round';g.lineWidth=5*u;g.strokeStyle='#2f7de1';g.beginPath();g.moveTo(best.S[0],best.S[1]);g.lineTo(best.E[0],best.E[1]);g.stroke();
+  g.strokeStyle='#ff2d55';g.beginPath();g.moveTo(best.E[0],best.E[1]);g.lineTo(best.W[0],best.W[1]);g.stroke();
+  g.fillStyle='#fff';[best.S,best.E,best.W].forEach(function(p){g.beginPath();g.arc(p[0],p[1],6*u,0,7);g.fill()});
+  g.font='bold '+Math.round(18*u)+'px system-ui';g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=3*u;g.textAlign='left';
+  var tx=Math.round(best.a)+'°';g.strokeText(tx,best.E[0]+10*u,best.E[1]-10*u);g.fillText(tx,best.E[0]+10*u,best.E[1]-10*u);
+}
+function anShow(R){
+  AN.res=R;var h='';
+  if(!R){$('anres').innerHTML='<div class="card"><h2>Résultat</h2><div class="sm">Je n’ai pas pu suivre ton bras. Filme de profil, avec l’épaule, le coude et la main bien visibles, une bonne lumière et le corps entier dans l’image.</div></div>';anChart(null);return}
+  var s=R.s;
+  h+='<div class="card"><h2>Résultat · bras '+(R.side==='L'?'gauche':'droit')+'</h2><div class="sm">'+s.n+' lancer'+(s.n>1?'s':'')+' repéré'+(s.n>1?'s':'')+'. Bleu = armé (coude le plus plié), rouge = lâcher (bras le plus ouvert).</div>';
+  if(s.n){
+    h+='<div class="row"><span>Angle du coude à l’armé</span><b>'+s.a0.toFixed(0)+'°</b></div><div class="row"><span>Angle du coude au lâcher</span><b>'+s.a1.toFixed(0)+'°</b></div>'
+     +'<div class="row"><span>Avant-bras à l’armé (0° = vertical)</span><b>'+s.f0.toFixed(0)+'°</b></div><div class="row"><span>Avant-bras au lâcher</span><b>'+s.f1.toFixed(0)+'°</b></div>'
+     +'<div class="row"><span>Hauteur du coude / épaule</span><b>'+(s.eh>=0?'+':'')+(s.eh*100).toFixed(0)+' %</b></div><div class="row"><span>Déplacement du coude</span><b>'+(s.drift*100).toFixed(0)+' %</b></div>'
+     +'<div class="row"><span>Durée du geste</span><b>'+(s.dur*1000).toFixed(0)+' ms</b></div><div class="row"><span>Vitesse max. d’ouverture</span><b>'+s.sp.toFixed(0)+' °/s</b></div>'
+     +'<div class="row"><span>Mouvement du buste</span><b>'+(R.sway*100).toFixed(0)+' %</b></div>';
+  }
+  h+='</div><div class="card"><h2>Conseils</h2>'+anTips(R).map(function(x){return typeof x==='string'?'<div class="sm">'+esc(x)+'</div>':'<div style="margin:8px 0"><b>'+esc(x[0])+'</b><div class="sm">'+esc(x[1])+'</div></div>'}).join('')+'<div class="sm" style="margin-top:8px">Ce sont des repères généraux calculés sur l’image en 2D, pas un avis d’entraîneur. Ce qui compte surtout, c’est un geste répétable.</div></div>';
+  h+='<button class="btn s" id="ansv">Enregistrer cette analyse</button><div class="msg" id="anmsg"></div>';
+  $('anres').innerHTML=h;anChart(R,R.N[0].t);anOverlay(R.N[0].t);
+}
+function anHist(){
+  $('anhist').innerHTML=ANH.length?'<div class="card"><h2>Mes analyses</h2><table class="lt"><tr><th>Date</th><th>Lancers</th><th>Armé</th><th>Lâcher</th><th>Coude</th></tr>'+ANH.map(function(x){return '<tr><td>'+esc(x.d)+'</td><td>'+x.n+'</td><td>'+x.a0+'°</td><td>'+x.a1+'°</td><td>'+x.dr+' %</td></tr>'}).join('')+'</table><div class="sm">Armé et lâcher : angles moyens du coude. Coude : déplacement pendant le geste (plus petit = plus stable).</div></div>':'';
+}
+function anSeek(v,t){return new Promise(function(res){var d=false,f=function(){if(d)return;d=true;v.removeEventListener('seeked',f);res()};v.addEventListener('seeked',f);v.currentTime=t;setTimeout(f,2500)})}
+async function anRun(){
+  var v=$('anv');if(!v.src||AN.busy)return;
+  AN.busy=true;AN.stop=false;AN.F=[];$('ango').hidden=true;$('anst').hidden=false;$('anpg').textContent='Chargement du module d’analyse…';
+  await new Promise(function(ok){anLoad(ok,function(m){$('anpg').textContent=m;AN.busy=false;$('ango').hidden=false;$('anst').hidden=true})});
+  if(!window.Pose){return}
+  try{
+    if(!AN.pose){
+      AN.pose=new Pose({locateFile:function(f){return ANLIB+f}});
+      AN.pose.setOptions({modelComplexity:1,smoothLandmarks:false,enableSegmentation:false,minDetectionConfidence:.5,minTrackingConfidence:.5});
+      AN.pose.onResults(function(r){AN.last=r.poseLandmarks||null});
+    }
+    var W=v.videoWidth,H=v.videoHeight,rate=+$('anfps').value,st=Math.max(0,+$('anstart').value||0),dur=Math.min(12,(v.duration||0)-st);
+    AN.W=W;AN.H=H;$('anov').width=W;$('anov').height=H;
+    var n=Math.max(1,Math.floor(dur*rate)),found=0;
+    for(var i=0;i<=n&&!AN.stop;i++){
+      var t=st+i/rate;if(t>v.duration)break;
+      await anSeek(v,t);AN.last=null;
+      await AN.pose.send({image:v});
+      AN.F.push(AN.last?{t:t,lm:AN.last}:null);if(AN.last)found++;
+      $('anpg').textContent='Analyse… '+Math.round(i/n*100)+' % ('+found+' images avec une personne)';
+      if(i%3===0)await new Promise(function(r){setTimeout(r,0)});
+    }
+    var R=found>=8?anCompute(AN.F,W,H):null;
+    $('anpg').textContent=AN.stop?'Analyse arrêtée.':'Analyse terminée.';
+    anShow(R);
+    if(R){$('ansl').min=R.N[0].t;$('ansl').max=R.N[R.N.length-1].t;$('ansl').step=.01;$('ansl').value=R.N[0].t;$('ansl').hidden=false}
+  }catch(e){$('anpg').textContent='L’analyse a échoué : '+(e&&e.message?e.message:'erreur inconnue')+'. Essaie avec une vidéo plus courte ou recharge la page.'}
+  AN.busy=false;$('ango').hidden=false;$('anst').hidden=true;
+}
+function anPick(){
+  var f=this.files&&this.files[0];if(!f)return;
+  if(AN.url)URL.revokeObjectURL(AN.url);AN.url=URL.createObjectURL(f);
+  var v=$('anv');v.src=AN.url;v.hidden=false;$('anov').hidden=false;AN.res=null;AN.F=[];$('anres').innerHTML='';$('ansl').hidden=true;
+  v.onloadedmetadata=function(){$('anpg').textContent='Vidéo chargée : '+v.duration.toFixed(1)+' s. Touche Analyser.';$('ango').disabled=false;$('anstart').value=0;$('anov').width=v.videoWidth;$('anov').height=v.videoHeight;anChart(null)};
+  this.value='';
+}
+$('anf').onchange=anPick;$('anf2').onchange=anPick;
+$('ango').onclick=anRun;
+$('anst').onclick=function(){AN.stop=true};
+$('ansl').oninput=function(){var t=+this.value;$('anv').currentTime=t;if(AN.res){anChart(AN.res,t);anOverlay(t)}};
+$('anv').addEventListener('seeked',function(){if(AN.res&&!AN.busy){anChart(AN.res,this.currentTime);anOverlay(this.currentTime)}});
+$('anres').onclick=function(e){
+  if(e.target.id==='ansv'&&AN.res&&AN.res.s.n){
+    var s=AN.res.s;ANH.unshift({d:today(),n:s.n,a0:Math.round(s.a0),a1:Math.round(s.a1),dr:Math.round(s.drift*100)});ANH=ANH.slice(0,20);
+    try{localStorage.setItem(ANK,JSON.stringify(ANH))}catch(x){}
+    $('anmsg').textContent='Analyse enregistrée ✔';anHist();
+  }
+};
+anHist();
+HELP[12]=['Analyse de lancer',[['Filmer','Filme-toi de profil, côté bras lanceur, à la hauteur de l’épaule, avec tout le corps visible et une bonne lumière. 3 à 6 lancers suffisent. Garde le téléphone immobile.'],['Analyser','Choisis ou enregistre la vidéo, puis touche Analyser. Le calcul se fait dans ton téléphone et la vidéo n’est envoyée nulle part. Il faut internet la première fois pour charger le module de détection.'],['Résultats','L’appli repère chaque lancer et mesure l’angle du coude à l’armé et au lâcher, la stabilité du coude, la hauteur du coude et le mouvement du buste. Fais glisser la barre pour revoir le squelette image par image.'],['Limites','Mesures en 2D : le résultat dépend de l’angle de la caméra. Ce sont des repères, pas un avis d’entraîneur.']]];
 
 var MZ={c:null,iv:null,off:false,g:0};
 function musStop(){if(MZ.iv){clearInterval(MZ.iv);MZ.iv=null}if(MZ.c){MZ.c.onstatechange=null;try{MZ.c.close()}catch(e){}MZ.c=null}var b=$('mus');if(b){b.classList.remove('on');b.setAttribute('aria-pressed','false');b.textContent='🎵 Musique de Noël'}}
