@@ -224,6 +224,7 @@ td:last-child{text-align:right;color:var(--mu)}
 <label class="btn s" style="display:block;text-align:center">📁 Choisir une vidéo existante<input type="file" id="anf2" accept="video/*" hidden></label>
 <div class="vw"><video id="anv" playsinline muted controls preload="auto" hidden></video><canvas id="anov" hidden></canvas></div>
 <input type="range" id="ansl" hidden style="width:100%">
+<div class="g"><div><label>Nombre de lancers filmés (facultatif)</label><input id="anexp" type="number" min="1" max="12" inputmode="numeric" placeholder="Auto"></div><div></div></div>
 <div class="g"><div><label>Début de l’analyse (s)</label><input id="anstart" type="number" min="0" step="0.5" value="0" inputmode="decimal"></div><div><label>Précision</label><select id="anfps"><option value="10">Rapide</option><option value="15" selected>Normale</option><option value="25">Fine (plus long)</option></select></div></div>
 <button class="btn" id="ango" disabled>Analyser</button><button class="btn s" id="anst" hidden>Arrêter</button>
 <div class="sm" id="anpg" style="margin-top:6px"></div></div>
@@ -2135,7 +2136,7 @@ function anLoad(cb,err){
 }
 function anVal(p){return p&&(p.visibility==null||p.visibility>=.4)}
 /* F: [{t,lm}|null] ; lm = 33 points {x,y,visibility} normalisés */
-function anCompute(F,W,H){
+function anCompute(F,W,H,exp){
   var ids={L:[11,13,15,23],R:[12,14,16,24]},path={L:0,R:0},prev={L:null,R:null};
   F.forEach(function(f){if(!f)return;['L','R'].forEach(function(s){var w=f.lm[ids[s][2]];if(!anVal(w))return;var q=[w.x*W,w.y*H];if(prev[s])path[s]+=Math.hypot(q[0]-prev[s][0],q[1]-prev[s][1]);prev[s]=q})});
   var side=path.L>path.R?'L':'R',I=ids[side],N=[];
@@ -2165,23 +2166,28 @@ function anCompute(F,W,H){
     n.eh=(n.S[1]-n.E[1])/tor;
     n.ex=dir*(n.E[0]-n.S[0])/ua;n.ey=(n.E[1]-n.S[1])/ua;
   });
-  // détection des lancers : minimum (bras armé) puis maximum (lâcher)
-  var T=[],i=2;
-  while(i<N.length-2){
-    var isMin=a[i]<=a[i-1]&&a[i]<=a[i-2]&&a[i]<=a[i+1]&&a[i]<=a[i+2];
-    if(isMin){
-      var m=i,M=-1,mx=a[i],j=i+1;
-      while(j<N.length&&N[j].t-N[m].t<=1.0){if(a[j]>mx){mx=a[j];M=j}else if(mx-a[j]>12&&M>0)break;j++}
-      if(M>0&&mx-a[m]>=28){
-        var seg=N.slice(m,M+1),sp=0;
-        for(var q=m;q<M;q++){var dt=N[q+1].t-N[q].t;if(dt>0)sp=Math.max(sp,(a[q+1]-a[q])/dt)}
-        T.push({i0:m,i1:M,t0:N[m].t,t1:N[M].t,a0:a[m],a1:a[M],f0:N[m].fore,f1:N[M].fore,eh0:N[m].eh,dur:N[M].t-N[m].t,sp:sp,
-          drift:Math.sqrt(Math.pow(anStd(seg.map(function(n){return n.ex})),2)+Math.pow(anStd(seg.map(function(n){return n.ey})),2))});
-        i=M+1;continue;
-      }
+  // détection des lancers : pics de vitesse d'ouverture du coude, un seul par lancer
+  var vel=N.map(function(n,i){var p=N[i-1]||n,q=N[i+1]||n,dt=q.t-p.t;return dt>0?(a[Math.min(N.length-1,i+1)]-a[Math.max(0,i-1)])/dt:0});
+  var C=[];
+  for(var p=1;p<N.length-1;p++){
+    if(vel[p]>120&&vel[p]>=vel[p-1]&&vel[p]>=vel[p+1]){
+      var M=p;for(var j=p+1;j<N.length&&N[j].t-N[p].t<=.5;j++){if(a[j]>=a[M])M=j}
+      var m=p;for(var k=p-1;k>=0&&N[p].t-N[k].t<=.9;k--){if(a[k]<=a[m])m=k}
+      var amp=a[M]-a[m];
+      if(amp>=35&&M>m)C.push({m:m,M:M,p:p,amp:amp,sp:vel[p],score:amp*vel[p]});
     }
-    i++;
   }
+  C.sort(function(x,y){return y.score-x.score});
+  var T=[],mxs=C.length?C[0].score:0;
+  C.forEach(function(c){
+    if(exp>0&&T.length>=exp)return;
+    if(!(exp>0)&&c.score<.3*mxs)return;
+    if(T.some(function(x){return Math.abs(N[x.p].t-N[c.p].t)<1.0}))return;
+    var seg=N.slice(c.m,c.M+1);
+    T.push({p:c.p,i0:c.m,i1:c.M,t0:N[c.m].t,t1:N[c.M].t,a0:a[c.m],a1:a[c.M],f0:N[c.m].fore,f1:N[c.M].fore,eh0:N[c.m].eh,dur:N[c.M].t-N[c.m].t,sp:c.sp,
+      drift:Math.sqrt(Math.pow(anStd(seg.map(function(n){return n.ex})),2)+Math.pow(anStd(seg.map(function(n){return n.ey})),2))});
+  });
+  T.sort(function(x,y){return x.t1-y.t1});
   var sway=anStd(N.map(function(n){return n.bx/tor}));
   var R={side:side,dir:dir,N:N,T:T,sway:sway,tor:tor,ua:ua};
   R.s={n:T.length,a0:anAvg(T.map(function(x){return x.a0})),a1:anAvg(T.map(function(x){return x.a1})),f0:anAvg(T.map(function(x){return x.f0})),f1:anAvg(T.map(function(x){return x.f1})),
@@ -2270,7 +2276,7 @@ async function anRun(){
       $('anpg').textContent='Analyse… '+Math.round(i/n*100)+' % ('+found+' images avec une personne)';
       if(i%3===0)await new Promise(function(r){setTimeout(r,0)});
     }
-    var R=found>=8?anCompute(AN.F,W,H):null;
+    var R=found>=8?anCompute(AN.F,W,H,parseInt($('anexp').value,10)||0):null;
     $('anpg').textContent=AN.stop?'Analyse arrêtée.':'Analyse terminée.';
     anShow(R);
     if(R){$('ansl').min=R.N[0].t;$('ansl').max=R.N[R.N.length-1].t;$('ansl').step=.01;$('ansl').value=R.N[0].t;$('ansl').hidden=false}
