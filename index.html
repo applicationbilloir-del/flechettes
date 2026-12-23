@@ -1516,6 +1516,7 @@ function aundo(){if(AI&&!AI.busy&&AI.cur===0&&!AI.done&&AH.length){AI=JSON.parse
 function ahl(k){var a=document.querySelectorAll('#ab [data-k]');for(var i=0;i<a.length;i++){var on=k.indexOf(a[i].dataset.k)>=0;a[i].classList.toggle('hl',on);if(on)a[i].parentNode.appendChild(a[i])}var g=$('amk');g.parentNode.appendChild(g)}
 function adraw(){
   var A=AI;
+  try{if(A&&A.car&&CRC)localStorage.setItem('darts-crmatch-v1',JSON.stringify({c:CRC,a:Object.assign({},A,{car:null})}))}catch(e){}
   if(!A){$('asc').innerHTML='<div class="sm">Choisis les options ci-dessus puis touche Démarrer la partie.</div>';$('ast').textContent='';$('alog').innerHTML='';$('amk').innerHTML='';$('anx').disabled=true;return}
   var box=function(p,i){return '<div class="abox'+(A.cur===i&&!A.done?' on':'')+'"><div class="sm">'+(i?(A.car?'🤖 '+esc(A.car.opp):'🤖 IA · '+LVN[A.lv]):'🎯 Toi')+'</div><div class="cnt">'+p.rem+'</div><div class="sm">moy. '+(p.tn?(p.tot/p.tn).toFixed(1):'–')+' · '+p.dn+' fl.</div></div>'};
   $('asc').innerHTML='<div class="g">'+box(A.p[0],0)+box(A.p[1],1)+'</div>';
@@ -2159,8 +2160,18 @@ function crLeg(){
   adraw();if(cur===1)aiTurn();
 }
 function crBack(){
+  try{localStorage.removeItem('darts-crmatch-v1')}catch(e){}
   AI=null;CRC=null;$('p8').classList.remove('car');$('aplay').hidden=true;$('ahd').hidden=true;$('asg').hidden=false;$('asv').hidden=false;
   $('ac').hidden=false;$('aq').hidden=true;crDraw();window.scrollTo(0,0);
+}
+function crResume(){
+  var s=null;try{s=JSON.parse(localStorage.getItem('darts-crmatch-v1')||'null')}catch(e){}
+  if(!s||!s.c||!s.a||!CR)return;
+  var ev=CR.evs[s.c.ei];
+  if(!ev||ev.st==='done'||!ev.res||ev.res[s.c.k]){try{localStorage.removeItem('darts-crmatch-v1')}catch(e){}return}
+  CRC=s.c;AI=s.a;AI.car=CRC;AI.busy=false;AH=[];CRV.v='ev';CRV.i=CRC.ei;
+  $('p8').classList.add('car');$('ac').hidden=true;$('aq').hidden=true;$('asg').hidden=true;$('aplay').hidden=false;$('asv').hidden=true;$('ahd').hidden=false;
+  tab(8);adraw();if(AI.cur===1&&!AI.done)aiTurn();
 }
 function crFinish(forfeit){
   var c=CRC,ev=CR.evs[c.ei],me=c.me,cp=c.cpu;
@@ -2413,7 +2424,7 @@ function homeInit(){
     $('xsn').innerHTML=s;
   }else seasonApply(sn);
 }
-$("date").value=today();build();cnt();prApply();homeInit();tab(10);try{clubOpen()}catch(e){}
+$("date").value=today();build();cnt();prApply();homeInit();tab(10);try{clubOpen()}catch(e){}try{crResume()}catch(e){}
 HELP[11]=['Tournoi',[['Créer','Choisis le format, ajoute les joueurs (liste du club ou nom libre), puis lance le tournoi. Le tournoi reste enregistré dans ce téléphone.'],['Championnat','Tout le monde rencontre tout le monde : 2 points par victoire, 1 par nul. Ensuite, une phase finale avec les 4 premiers (demi-finales puis finale).'],['Élimination directe','Tableau avec exempts si le nombre de joueurs n’est pas une puissance de 2. Pas d’égalité possible.'],['Saisir un score','Tape le nombre de manches gagnées par chaque joueur. Le résultat s’enregistre tout seul.']]];
 HELP[3][1].push(['Sauvegarde','Exporte tes données dans un fichier, puis restaure-le sur un nouveau téléphone : Fusionner ajoute les séances manquantes, Tout remplacer écrase les données actuelles.'],['Apparence','Thème clair, sombre ou automatique, grands boutons, annonceur vocal et invitations de parties.']);
 HELP[5][1].push(['Aide par photo','Prends une photo de ta cible, touche le centre puis le bord du double au-dessus du 20, puis la pointe de chaque fléchette. L’appli calcule les scores et les ajoute à la partie après ta validation.']);
