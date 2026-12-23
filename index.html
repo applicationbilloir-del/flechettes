@@ -148,6 +148,7 @@ body.bigb .kp button{padding:19px 0;font-size:19px}body.bigb .btn{padding:17px;f
 .cr .cl b{font-size:24px;min-width:26px;text-align:right}
 .cr .csc{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#131515;border:1.5px solid #2a2c2c;border-radius:14px;padding:10px 14px;font-size:20px;text-transform:uppercase;margin:6px 0}.cr .csc b{font-size:26px;white-space:nowrap}
 .cr .champ{background:#ff0000}
+.cr .cbar{display:flex;gap:8px;margin:0 0 10px}.cr .cbar button{flex:1;background:#131515;border:1.5px solid #2a2c2c;color:#fff;border-radius:14px;padding:11px;font:inherit;font-size:20px;text-transform:uppercase}.cr .cbar button.on{background:#ff0000;border-color:#ff0000}
 .vw{position:relative;margin-top:10px}.vw video{width:100%;height:auto;border-radius:12px;background:#000;display:block}.vw canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 #anv:not([hidden])+#anov{height:calc(100% - 0px)}
 h1{padding-right:44px}
@@ -1941,7 +1942,7 @@ function seasonApply(sn){
 }
 
 /* ===== Carrière contre l'IA ===== */
-var CRK='darts-career-v1',CR=null,CRC=null,CRV={v:'home',i:0,rv:-1,del:0};
+var CRK='darts-career-v1',CR=null,CRC=null,CRV={v:'home',i:0,rv:-1,del:0,tab:'t'};
 try{CR=JSON.parse(localStorage.getItem(CRK)||'null')}catch(e){CR=null}
 function crSave(){try{if(CR)localStorage.setItem(CRK,JSON.stringify(CR));else localStorage.removeItem(CRK)}catch(e){}}
 var CPN=[['Rod','🇬🇧'],['Barry','🇬🇧'],['Fallon','🇬🇧'],['Larry','🇺🇸'],['Jeff','🇨🇦'],['Magnus','🇸🇪'],['Tony','🇦🇺'],['Hugo','🇫🇷'],['Pieter','🇳🇱'],['Dirk','🇳🇱'],['Jan','🇳🇱'],['Stefan','🇩🇪'],['Lukas','🇩🇪'],['Mats','🇩🇰'],['Henrik','🇩🇰'],['Niels','🇩🇰'],['Sven','🇸🇪'],['Erik','🇸🇪'],['Ole','🇳🇴'],['Kari','🇫🇮'],['Luc','🇧🇪'],['Maxime','🇧🇪'],['Thomas','🇫🇷'],['Julien','🇫🇷'],['Antoine','🇫🇷'],['Pablo','🇪🇸'],['Diego','🇪🇸'],['Marco','🇮🇹'],['Luca','🇮🇹'],['Piotr','🇵🇱'],['Tomasz','🇵🇱'],['Franz','🇦🇹'],['Felix','🇦🇹'],['Urs','🇨🇭'],['Connor','🇮🇪'],['Padraig','🇮🇪'],['Liam','🇮🇪'],['Dylan','🇬🇧'],['Callum','🇬🇧'],['Gareth','🇬🇧'],['Ryan','🇬🇧'],['Mason','🇺🇸'],['Tyler','🇺🇸'],['Brett','🇦🇺'],['Cody','🇦🇺'],['Noah','🇨🇦'],['Kenji','🇯🇵'],['Hiro','🇯🇵'],['Johan','🇿🇦'],['Willem','🇿🇦'],['Rafa','🇪🇸'],['Enzo','🇮🇹'],['Jakub','🇨🇿'],['Milan','🇨🇿'],['Viktor','🇭🇺'],['Nils','🇩🇪'],['Bjorn','🇸🇪'],['Cedric','🇧🇪'],['Remi','🇫🇷'],['Axel','🇩🇰'],['Sean','🇮🇪'],['Arjen','🇳🇱'],['Matteo','🇮🇹'],['Ivan','🇭🇷'],['Mikko','🇫🇮'],['Soren','🇩🇰'],['Greg','🇨🇦'],['Wade','🇦🇺'],['Joel','🇺🇸'],['Elliot','🇬🇧'],['Bruno','🇫🇷']];
@@ -2077,7 +2078,6 @@ function crDraw(){
     h+=CR.evs.map(function(e,i){return '<button class="cc ev" data-a="ev" data-i="'+i+'"><span class="et"><b>'+esc(e.name)+'</b><small>'+esc(e.city)+' · '+e.size+' joueurs</small></span><em class="'+(e.st==='play'?'g':'')+'">'+(e.st==='done'?esc(crResultTxt(e)):e.st==='play'?'En cours':'À venir')+'</em></button>'}).join('');
     if(nxt)h+='<button class="btn cbtn" data-a="ev" data-i="'+nxt.id+'">'+(nxt.st==='play'?'Reprendre le tournoi':'Jouer le prochain tournoi')+'</button>';
     else h+='<div class="champ" style="margin:12px 0">Saison terminée ! 💶 '+CR.money.toLocaleString('fr-FR')+' €</div><button class="btn cbtn" data-a="season">Saison suivante</button>';
-    h+=crBoard();
     h+='<button class="btn s cbtn" data-a="reset">'+(CRV.del?'Appuie encore pour tout effacer':'Nouvelle carrière')+'</button>';
   }
   else{
@@ -2105,13 +2105,24 @@ function crDraw(){
       if(ev.st==='done'&&ev.champ===ev.me&&!ev.cf){ev.cf=1;crSave();setTimeout(confetti,250)}
     }
   }
-  el.innerHTML=h;
+  el.innerHTML=crBar()+(CRV.tab==='c'?crRank():h);
+}
+function crBar(){return '<div class="cbar"><button data-a="tabT" class="'+(CRV.tab==='c'?'':'on')+'">🏆 Carrière</button><button data-a="tabC" class="'+(CRV.tab==='c'?'on':'')+'">📊 Classement</button></div>'}
+function crRank(){
+  var h='<div class="ch">Classement</div><div class="cs">Carrières du club · gains, titres et saison</div>'+crBoard();
+  if(CR){
+    var done=CR.evs.filter(function(e){return e.st==='done'});
+    h+='<div class="cd"><div class="ct">Mon palmarès · saison '+CR.season+'</div>'+(done.length?done.map(function(e){return '<div class="cr2"><span>'+esc(e.name)+'</span><b>'+esc(crResultTxt(e))+' · +'+e.earn.toLocaleString('fr-FR')+' €</b></div>'}).join(''):'<div class="cs">Aucun tournoi terminé pour le moment.</div>')+'</div>';
+  }
+  return h;
 }
 function crOpen(){var el=$('ac');el.hidden=false;try{clubOpen()}catch(e){}crDraw()}
 $('ac').onclick=function(e){
   var b=e.target.closest('[data-a]');if(!b||b.disabled)return;var a=b.dataset.a;
-  if(a==='tour'){var d=$('crd')?+$('crd').value:1;crNew(b.dataset.t,d);CRV={v:'home',i:0,rv:-1,del:0};crDraw();return}
-  if(a==='ev'){CRV.v='ev';CRV.i=+b.dataset.i;CRV.rv=-1;crDraw();return}
+  if(a==='tour'){CRV.tab='t';var d=$('crd')?+$('crd').value:1;crNew(b.dataset.t,d);CRV={v:'home',i:0,rv:-1,del:0};crDraw();return}
+  if(a==='tabT'){CRV.tab='t';crDraw();return}
+  if(a==='tabC'){CRV.tab='c';crDraw();return}
+  if(a==='ev'){CRV.tab='t';CRV.v='ev';CRV.i=+b.dataset.i;CRV.rv=-1;crDraw();return}
   if(a==='home'){CRV.v='home';crDraw();return}
   if(a==='season'){crSeason();crDraw();return}
   if(a==='reset'){if(!CRV.del){CRV.del=1;crDraw();setTimeout(function(){CRV.del=0;if(CR&&CRV.v==='home')crDraw()},4000);return}CRV.del=0;CR=null;crSave();crDraw();return}
@@ -2148,10 +2159,13 @@ function crHead(){
   var A=AI,c=A&&A.car;if(!c){$('ahd').hidden=true;return}
   var ev=CR.evs[c.ei];
   $('ahd').innerHTML='<div class="ch" style="font-size:20px">'+esc(ev.name)+'</div><div class="cs">'+crRn(ev.size/Math.pow(2,c.ri+1))+' · premier à '+c.to+' · manche '+c.leg+'</div><div class="csc"><span>'+esc(ev.me)+'</span><b>'+c.me+' – '+c.cpu+'</b><span>'+c.flag+' '+esc(c.opp)+'</span></div>'
+   +'<button class="btn s cbtn" id="acr" style="font-size:18px">'+(c.rk?'Masquer le classement':'📊 Classement')+'</button><div id="acb"'+(c.rk?'':' hidden')+'>'+(c.rk?crBoard():'')+'</div>'
    +(A.done?'<button class="btn cbtn" id="acn">'+((c.me>=c.to||c.cpu>=c.to)?'Terminer le match ▶':'Manche suivante ▶')+'</button>':'<button class="btn s cbtn" id="afg">Abandonner le match (défaite)</button>');
 }
 $('ahd').onclick=function(e){
   var b=e.target.closest('button');if(!b)return;var c=CRC;if(!c)return;
+  if(b.dataset.a==='pub'){crPub();return}
+  if(b.id==='acr'){c.rk=!c.rk;crHead();return}
   if(b.id==='acn'){if(c.me>=c.to||c.cpu>=c.to)crFinish(false);else{c.leg++;crLeg()}}
   else if(b.id==='afg'){if(!c.fg){c.fg=1;b.textContent='Appuie encore pour abandonner';setTimeout(function(){c.fg=0;if(b.isConnected)b.textContent='Abandonner le match (défaite)'},3500)}else crFinish(true)}
 };
