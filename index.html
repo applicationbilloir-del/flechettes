@@ -1075,7 +1075,7 @@ function myst(L){
   LV.forEach(function(l,i){if(a5>=l[0])li=i});
   return {name:(P.name||'').trim(),n:S.length,avg:x.length?Math.round(mean(x.map(function(s){return s.avg}))*10)/10:0,a5:Math.round(a5*10)/10,best:x.length?Math.max.apply(null,x.map(function(s){return s.avg})):0,c180:sum(S.map(function(s){return s.c180||0})),fin:fe?Math.round(100*fr/fe):0,lvl:x.length?LV[li][1]:'–',m30:S.filter(function(s){return new Date(s.d+'T12:00:00')>=lim}).length,c140:sum(S.map(function(s){return s.c140||0})),c100:sum(S.map(function(s){return s.c100||0})),f9:(function(){var a=S.filter(function(s){return isX(s)&&s.f9>0}).map(function(s){return s.f9});return a.length?Math.round(mean(a)*10)/10:0})(),hco:Math.max.apply(null,[0].concat(S.filter(function(s){return isX(s)&&s.out>0}).map(function(s){return s.out}))),lg:(function(){var X=S.filter(function(s){return (s.mode==='501'||s.mode==='301')&&/^(Victoire|Défaite|Égalité)$/.test(s.res)}),g=X.filter(function(s){return s.res==='Victoire'}).length,n=X.filter(function(s){return s.res==='Égalité'}).length;return {j:X.length,g:g,n:n,p:X.length-g-n,pts:2*g+n,form:X.slice(0,5).map(function(s){return s.res==='Victoire'?'V':s.res==='Défaite'?'D':'N'}).reverse().join('')}})(),lgm:(function(){var o={};S.filter(function(s){return (s.mode==='501'||s.mode==='301')&&/^(Victoire|Défaite|Égalité)$/.test(s.res)&&s.d}).forEach(function(s){var k=String(s.d).slice(0,7),m=o[k]||(o[k]={j:0,g:0,n:0,p:0,pts:0});m.j++;if(s.res==='Victoire'){m.g++;m.pts+=2}else if(s.res==='Égalité'){m.n++;m.pts++}else m.p++});var ks=Object.keys(o).sort().slice(-14),r={};ks.forEach(function(k){r[k]=o[k]});return r})(),v:S.filter(function(s){return s.res==='Victoire'}).length,d:S.filter(function(s){return s.res==='Défaite'}).length,form:S.filter(function(s){return /^(Victoire|Défaite|Égalité)$/.test(s.res)}).slice(0,5).map(function(s){return s.res==='Victoire'?'V':s.res==='Défaite'?'D':'N'}).reverse().join(''),upd:today()};
 }
-function snap(){var a=myst(S.filter(function(s){return s.lieu==='Club'})),b=myst(S.filter(function(s){return s.lieu!=='Club'}));return {name:a.name,upd:a.upd,club:a,loisir:b}}
+function snap(){var a=myst(S.filter(function(s){return s.lieu==='Club'})),b=myst(S.filter(function(s){return s.lieu!=='Club'}));var o={name:a.name,upd:a.upd,club:a,loisir:b};try{if(CR)o.career=crPack()}catch(e){}return o}
 var CLUBMAIL='club@flechettes-vedastoises.fr';
 var FBC={apiKey:"AIzaSyDEBK4KIyaOKO5Hs5x4NoFMD9xqToAl8RY",authDomain:"flechettes-vedastoises-39233.firebaseapp.com",projectId:"flechettes-vedastoises-39233",storageBucket:"flechettes-vedastoises-39233.firebasestorage.app",messagingSenderId:"336429242612",appId:"1:336429242612:web:5283e03c04d3b7ec7b66a1"};
 async function clubOpen(){
@@ -1091,7 +1091,7 @@ async function clubOpen(){
     try{lobbyWatch()}catch(e4){}
     try{var ca;try{ca=firebase.app('club')}catch(e2){ca=firebase.initializeApp(FBC,'club')}ca.auth().onAuthStateChanged(function(u){$('cstat').textContent=u?'Code du club actif sur ce téléphone ✔':'Code non saisi sur ce téléphone.'})}catch(e3){}
     CL.db.collection('guests').onSnapshot(function(q){CL.guests=q.docs.map(function(x){var v=x.data()||{};v.id=x.id;v.guest=true;return v});clubDraw();fillNames()},function(){});
-    CL.db.collection('players').onSnapshot(function(q){clearTimeout(tm);CL.docs=q.docs.map(function(x){var v=x.data()||{};v.id=x.id;return v});clubDraw();fillNames()},function(){clearTimeout(tm);$('cs').textContent='Lecture impossible pour le moment.'});
+    CL.db.collection('players').onSnapshot(function(q){clearTimeout(tm);CL.docs=q.docs.map(function(x){var v=x.data()||{};v.id=x.id;return v});clubDraw();fillNames();try{if(CR&&!$('ac').hidden&&CRV.v==='home')crDraw()}catch(e5){}},function(){clearTimeout(tm);$('cs').textContent='Lecture impossible pour le moment.'});
   }catch(e){clearTimeout(tm);CL.db=null;CL.ready=false;$('cs').textContent='Le classement est indisponible : vérifie ta connexion et réessaie.'}
 }
 function nk(n){return String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)}
@@ -1970,11 +1970,51 @@ function crSeason(){
   CR.evs=c.evs.map(function(e,i){return {id:i,name:e[0],city:e[1],size:e[2],base:e[3],st:'up'}});crSave();
 }
 function crFmt(tour,size){var n=Math.round(Math.log(size)/Math.log(2)),L=CRT[tour].legs;return L.slice(L.length-n)}
+function crMembers(me){
+  var out=[],seen={};seen[nk(me)]=1;
+  try{if(CL&&CL.docs)allDocs().forEach(function(d){
+    var nm=String(d.name||'').trim();if(!nm||seen[nk(nm)])return;seen[nk(nm)]=1;
+    var c=null,L=[d.club,d.loisir];
+    L.forEach(function(x){if(!c&&x&&x.a5>0)c=x});L.forEach(function(x){if(!c&&x&&x.avg>0)c=x});
+    var av=c?(c.a5>0?c.a5:c.avg):0;
+    out.push({n:nm,r:av?Math.max(5,Math.min(95,Math.round((av-35)/.55))):15});
+  })}catch(e){}
+  return out;
+}
+function crPack(){return {money:CR.money,titles:CR.titles,best:CR.best||'',season:CR.season,tour:CRT[CR.tour]?CRT[CR.tour].n:'',upd:Date.now()}}
+function crMyDoc(){return (CL.docs||[]).filter(function(d){return d.id===CL.uid})[0]}
+async function crPubSoft(){
+  try{if(!CR||!CL.db||!CL.uid||!crMyDoc())return;await CL.db.collection('players').doc(CL.uid).set({career:crPack()},{merge:true})}catch(e){}
+}
+async function crPub(){
+  var m=$('crpm');
+  if(!CL.db){m.textContent='Classement indisponible : vérifie ta connexion et réessaie dans quelques secondes.';clubOpen();return}
+  if(!(P.name||'').trim()){m.textContent='Renseigne d’abord ton pseudo dans Profil.';return}
+  if(!crMyDoc()){$('cpub').click();setTimeout(function(){m.textContent='Carrière publiée avec tes stats ✔'},900);return}
+  try{await CL.db.collection('players').doc(CL.uid).set({career:crPack()},{merge:true});m.textContent='Carrière publiée ✔'}catch(e){m.textContent='Publication impossible pour le moment.'}
+}
+function crBoard(){
+  var rows=[],me=(P.name||'').trim(),mine=false;
+  (CL.docs||[]).forEach(function(d){
+    var c=d.career;if(d.id===CL.uid){mine=true;if(CR)c=crPack()}
+    if(c&&c.money!=null)rows.push({n:d.name||'Joueur',me:d.id===CL.uid,m:+c.money||0,t:+c.titles||0,s:c.season||1,b:c.best||''});
+  });
+  if(!mine&&CR&&me)rows.push({n:me,me:true,m:CR.money,t:CR.titles,s:CR.season,b:CR.best||'',local:true});
+  rows.sort(function(a,b){return b.m-a.m||b.t-a.t});
+  var h='<div class="cd"><div class="ct">Classement carrière du club</div>';
+  h+=rows.length?rows.map(function(r,i){return '<div class="cr2"><span'+(r.me?' style="color:#ff4d4d"':'')+'>'+(i+1)+'. '+esc(r.n)+(r.local?' (non publié)':'')+'</span><b>'+r.m.toLocaleString('fr-FR')+' € · 🏆 '+r.t+'</b></div>'}).join(''):'<div class="cs">Aucune carrière publiée pour le moment.</div>';
+  h+='<button class="btn s cbtn" data-a="pub" style="font-size:18px">Publier ma carrière</button><div class="cs" id="crpm"></div></div>';
+  return h;
+}
 function crStart(i){
   var ev=CR.evs[i],me=(P.name||'Moi').trim()||'Moi',str=CRT[CR.tour].str+CRD[CR.diff][1],pool=CPN.filter(function(x){return x[0].toLowerCase()!==me.toLowerCase()}).slice();
   for(var j=pool.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1)),t=pool[j];pool[j]=pool[k];pool[k]=t}
-  var pl={},list=[];
-  for(var q=0;q<ev.size-1;q++){var x=pool[q],r=Math.max(5,Math.min(97,Math.round(str+gauss()*14)));pl[x[0]]={f:x[1],r:r};list.push(x[0])}
+  var pl={},list=[],mem=crMembers(me),used={};used[me.toLowerCase()]=1;
+  for(var j2=mem.length-1;j2>0;j2--){var k2=Math.floor(Math.random()*(j2+1)),t2=mem[j2];mem[j2]=mem[k2];mem[k2]=t2}
+  mem.slice(0,ev.size-1).forEach(function(m){pl[m.n]={f:'⭐',r:m.r,c:1};list.push(m.n);used[m.n.toLowerCase()]=1});
+  pool=pool.filter(function(x){return !used[x[0].toLowerCase()]});
+  ev.nm=list.length;
+  for(var q=0;list.length<ev.size-1;q++){var x=pool[q],r=Math.max(5,Math.min(97,Math.round(str+gauss()*14)));pl[x[0]]={f:x[1],r:r};list.push(x[0])}
   pl[me]={f:'🇫🇷',r:crMyR()};list.push(me);
   list.sort(function(a,b){return pl[b].r-pl[a].r});
   ev.me=me;ev.pl=pl;ev.fmt=crFmt(CR.tour,ev.size);ev.seeds=seedOrder(ev.size).map(function(s){return list[s-1]});ev.seedNo={};list.forEach(function(n,i){ev.seedNo[n]=i+1});
@@ -2001,7 +2041,7 @@ function crAdv(ev){
   var F=koRounds(ev.seeds,ev.res),fin=F[F.length-1][0];
   if(fin.w&&ev.st!=='done'){
     var w2=0;F.forEach(function(rd){rd.forEach(function(m){if((m.a===ev.me||m.b===ev.me)&&m.w===ev.me)w2++})});
-    ev.out=w2;ev.champ=fin.w;ev.earn=crPrize(ev,w2);ev.st='done';CR.money+=ev.earn;
+    ev.out=w2;ev.champ=fin.w;ev.earn=crPrize(ev,w2);ev.st='done';CR.money+=ev.earn;setTimeout(crPubSoft,300);
     if(fin.w===ev.me){CR.titles++;CR.best='Vainqueur · '+ev.name}
     else if(!CR.best&&w2>=F.length-1)CR.best='Finaliste · '+ev.name;
     crSave();
@@ -2037,6 +2077,7 @@ function crDraw(){
     h+=CR.evs.map(function(e,i){return '<button class="cc ev" data-a="ev" data-i="'+i+'"><span class="et"><b>'+esc(e.name)+'</b><small>'+esc(e.city)+' · '+e.size+' joueurs</small></span><em class="'+(e.st==='play'?'g':'')+'">'+(e.st==='done'?esc(crResultTxt(e)):e.st==='play'?'En cours':'À venir')+'</em></button>'}).join('');
     if(nxt)h+='<button class="btn cbtn" data-a="ev" data-i="'+nxt.id+'">'+(nxt.st==='play'?'Reprendre le tournoi':'Jouer le prochain tournoi')+'</button>';
     else h+='<div class="champ" style="margin:12px 0">Saison terminée ! 💶 '+CR.money.toLocaleString('fr-FR')+' €</div><button class="btn cbtn" data-a="season">Saison suivante</button>';
+    h+=crBoard();
     h+='<button class="btn s cbtn" data-a="reset">'+(CRV.del?'Appuie encore pour tout effacer':'Nouvelle carrière')+'</button>';
   }
   else{
@@ -2048,6 +2089,8 @@ function crDraw(){
       h+='<div class="cd"><div class="ct">Gains</div>';
       for(var w=n;w>=0;w--)h+='<div class="cr2"><span>'+(w===n?'Vainqueur':w===n-1?'Finaliste':'Éliminé en '+crRn(ev.size/Math.pow(2,w+1)).toLowerCase())+'</span><b>'+crPrize(ev,w).toLocaleString('fr-FR')+' €</b></div>';
       h+='</div>';
+      var cm=crMembers((P.name||'Moi').trim()).length;
+      h+='<div class="cs">'+(cm?'⭐ '+Math.min(cm,ev.size-1)+' joueur'+(Math.min(cm,ev.size-1)>1?'s':'')+' du club dans le tableau (niveau d’après leurs stats publiées).':'Publie ta carrière et invite les autres à publier leurs stats pour les affronter dans les tournois.')+'</div>';
       var ok=CR.evs.slice(0,CRV.i).every(function(e){return e.st==='done'});
       h+=ok?'<button class="btn cbtn" data-a="start">Jouer le tournoi</button>':'<div class="cs">Termine d’abord les tournois précédents.</div>';
     }else{
@@ -2064,7 +2107,7 @@ function crDraw(){
   }
   el.innerHTML=h;
 }
-function crOpen(){var el=$('ac');el.hidden=false;crDraw()}
+function crOpen(){var el=$('ac');el.hidden=false;try{clubOpen()}catch(e){}crDraw()}
 $('ac').onclick=function(e){
   var b=e.target.closest('[data-a]');if(!b||b.disabled)return;var a=b.dataset.a;
   if(a==='tour'){var d=$('crd')?+$('crd').value:1;crNew(b.dataset.t,d);CRV={v:'home',i:0,rv:-1,del:0};crDraw();return}
@@ -2076,6 +2119,7 @@ $('ac').onclick=function(e){
   if(a==='next'){CRV.rv++;crDraw();return}
   if(a==='start'){crStart(CRV.i);CRV.rv=-1;crDraw();return}
   if(a==='sim'){var ev=CR.evs[CRV.i],c=crCur(ev);if(!c)return;var o=c.m.a===ev.me?c.m.b:c.m.a,r=crSim(ev.pl[ev.me].r,ev.pl[o].r,ev.fmt[c.ri]);ev.res[c.m.k]=c.m.a===ev.me?r:[r[1],r[0]];crAdv(ev);crSave();CRV.rv=-1;crDraw();return}
+  if(a==='pub'){crPub();return}
   if(a==='play'){crPlay()}
 };
 function crPlay(){
@@ -2115,8 +2159,9 @@ $('asg').onclick=function(e){
   var b=e.target.closest('[data-v]');if(!b)return;
   var v=b.dataset.v;[].forEach.call($('asg').children,function(x){x.classList.toggle('on',x===b)});
   $('aq').hidden=v!=='q';$('aplay').hidden=v!=='q';$('ac').hidden=v!=='c';
-  if(v==='c')crDraw();
+  if(v==='c')crOpen();
 };
+HELP[8][1].push(['Joueurs du club','Les joueurs du club qui ont publié leurs stats apparaissent dans les tableaux de tournoi (⭐), avec un niveau calculé d’après leur moyenne. « Publier ma carrière » ajoute tes gains et tes titres au classement carrière du club.']);
 HELP[8][1].push(['Carrière','Dans « Carrière », choisis un circuit et joue tes tournois contre des joueurs virtuels : tu joues chaque match sur ta vraie cible en saisissant tes fléchettes, ou tu le simules. Les autres matchs sont joués automatiquement. Les gains s’additionnent saison après saison.']);
 
 /* ===== Analyse de lancer (vidéo) ===== */
