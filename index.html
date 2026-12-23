@@ -1954,14 +1954,14 @@ var CRT={
 var CRD=[['Très facile',-22],['Facile',-12],['Normal',0],['Difficile',10]];
 if(CR&&!CR.dv){CR.diff=Math.min(3,(CR.diff||1)+1);CR.dv=2;try{localStorage.setItem(CRK,JSON.stringify(CR))}catch(e){}}
 function crCl(x){return Math.max(5,Math.min(97,Math.round(x)))}
-var CRF=.75;
+var CRF=.675;
 function crEff(b,off){return crCl((b+off)*CRF)}
 function crSetDiff(i){
   var old=CRD[CR.diff][1],nw=CRD[i][1];
   CR.evs.forEach(function(ev){if(!ev.pl||ev.st==='done')return;Object.keys(ev.pl).forEach(function(n){var q=ev.pl[n];if(n===ev.me)return;if(q.b==null)q.b=q.c?q.r:q.r-old;q.r=crEff(q.b,nw)})});
   CR.diff=i;crSave();
 }
-if(CR&&!CR.sc){CR.sc=1;crSetDiff(CR.diff)}
+if(CR&&CR.sc!==2){CR.sc=2;crSetDiff(CR.diff)}
 function crRn(n){return n>=32?'1/'+n+' de finale':n===16?'1/16 de finale':n===8?'Huitièmes de finale':n===4?'Quarts de finale':n===2?'Demi-finales':'Finale'}
 function crAvg(r){return 35+r*.55}
 function crMyR(){
@@ -1973,7 +1973,7 @@ function crSim(ra,rb,to){var p=1/(1+Math.exp(-(crAvg(ra)-crAvg(rb))/7)),a=0,b=0;
 function crPrize(ev,w){return Math.round(ev.base*Math.pow(1.8,w)/50)*50}
 function crNew(tour,diff){
   var c=CRT[tour];
-  CR={tour:tour,diff:diff,dv:2,sc:1,season:1,money:0,titles:0,best:'',evs:c.evs.map(function(e,i){return {id:i,name:e[0],city:e[1],size:e[2],base:e[3],st:'up'}})};
+  CR={tour:tour,diff:diff,dv:2,sc:2,season:1,money:0,titles:0,best:'',evs:c.evs.map(function(e,i){return {id:i,name:e[0],city:e[1],size:e[2],base:e[3],st:'up'}})};
   crSave();
 }
 function crSeason(){
@@ -2148,7 +2148,7 @@ $('ac').onclick=function(e){
 function crPlay(){
   var ev=CR.evs[CRV.i],c=crCur(ev);if(!c)return;
   var o=c.m.a===ev.me?c.m.b:c.m.a;
-  CRC={ei:CRV.i,k:c.m.k,ri:c.ri,opp:o,flag:ev.pl[o].f,to:ev.fmt[c.ri],me:0,cpu:0,leg:1,sg:Math.max(7,36-ev.pl[o].r*.3),st:Math.random()<.5?0:1,cnt:0,meA:c.m.a===ev.me};
+  CRC={ei:CRV.i,k:c.m.k,ri:c.ri,opp:o,flag:ev.pl[o].f,to:ev.fmt[c.ri],me:0,cpu:0,leg:1,sg:Math.max(7,42-ev.pl[o].r*.3),st:Math.random()<.5?0:1,cnt:0,meA:c.m.a===ev.me};
   crLeg();
 }
 function crLeg(){
